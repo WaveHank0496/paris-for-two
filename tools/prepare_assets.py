@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1] / 'assets'
 OUT = ROOT / 'web'
@@ -31,6 +31,20 @@ def key_green(img):
     rgb[..., 1] = np.where(greenness > 0, np.maximum(r, b), g)
     out = np.dstack([rgb, alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, 'RGBA'), greenness
+
+
+def hide_toes(img):
+    """床：把被子上面露出來的兩隻腳去掉，再把被子上緣修順（座標以寬 2400 為準）"""
+    a = np.asarray(img).copy()
+    c = a.astype(int)
+    m = np.zeros(a.shape[:2], bool); m[:450, 800:1600] = True
+    m &= (c[..., 3] > 0) & (c[..., 0] - c[..., 2] > 32)          # 膚色：比被子暖
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    m[450:] = False; m[:, :800] = False; m[:, 1600:] = False
+    a[..., 3][m] = 0
+    al = np.asarray(Image.fromarray(a[..., 3]).filter(ImageFilter.GaussianBlur(4))).astype(float)
+    a[:520, :, 3] = np.clip((al[:520] - 128) * 2.2 + 128, 0, 255).astype(np.uint8)
+    return Image.fromarray(a)
 
 
 def resize(img, width):
@@ -81,6 +95,8 @@ for src, width in cutouts.items():
         meta['phone'] = {'w': img.width, 'h': img.height, 'screen': [x0, y0, x1, y1]}
         # 螢幕裡的綠色也一起變透明，地圖會從下面透出來
     out = resize(rgba, width)
+    if src.endswith('a8-bed.jpg'):
+        out = hide_toes(out)
     name = Path(src).stem + '.webp'
     out.save(OUT / name, 'WEBP', quality=88, method=4)
     print('cutout', name, out.size)

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paris, for Two</title>
+<style>
+  :root{
+    --ink:#1f1b1d; --paper:#f4ecdf; --rouge:#c4313b; --rouge-d:#8f1f2a; --dusty:#d8b7a4;
+    --zinc:#8796a6; --stone:#e6d6bb; --leaf:#62804f; --seine:#8fb0c4; --brass:#c9a55a; --kraft:#c8a47a;
+  }
+  html,body{margin:0;height:100%;background:#0e0c0d;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;
+         background:var(--paper);color:var(--ink);cursor:pointer;
+         font-family:Georgia,"Times New Roman","Microsoft JhengHei",serif}
+  .scene,.layer{position:absolute;inset:0}
+  .layer{transform-origin:800px 450px}
+  .hidden{display:none}
+  img{display:block;user-select:none;-webkit-user-drag:none}
+  .cover{position:absolute;left:-73px;top:0;width:1746px;height:900px;object-fit:cover}
+  svg{display:block}
+
+  /* 臥室 */
+  #bedroom{background:#d8b7a4}
+  #bSky img{left:0;width:1600px;object-fit:cover;transform-origin:800px 450px}
+  .pane{position:absolute;inset:0}
+  .pane img{transform-origin:0 0}
+  #bDim{background:#000;opacity:0}
+
+  /* 筆記本 */
+  #noteScene{background:#e9e4e4;overflow:hidden}
+  #noteWorld{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+  #noteWorld > img{position:absolute;left:-6px;top:0;height:900px}
+  .nday{position:absolute;width:312px;padding:4px 6px;cursor:pointer;font-family:"Segoe Print","Bradley Hand",Georgia,serif;color:#2b2326}
+  .nday:hover{background:rgba(196,49,59,.08)}
+  .nday b{display:block;font-size:23px;font-weight:700;line-height:1.2;margin-bottom:4px}
+  .nday b i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;background:var(--c);vertical-align:1px}
+  .nday ul{margin:0;padding:0 0 0 18px;font-size:18px;line-height:1.3}
+  .nday li{margin:0}
+  .nday.later{cursor:default}
+  .nday.later:hover{background:none}
+  .nday.later b{color:#7a6d66}
+  .ntab{position:absolute;left:1175px;width:64px;height:48px;cursor:pointer}
+
+  /* 手機與地圖 */
+  #phone{position:absolute;inset:0;pointer-events:none}
+  #mapScene{background:#efe4d0;overflow:hidden}
+  #world{position:absolute;left:0;top:0;width:2400px;height:1350px;transform-origin:0 0}
+  #routes{position:absolute;left:0;top:0;width:2400px;height:1350px;pointer-events:none}
+  #routes path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .pin,.anchor{position:absolute;width:0;height:0}
+  .pin .inner,.anchor .inner{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pin img{position:absolute;width:150px;left:-75px;bottom:-30px}
+  .pin.go img{cursor:pointer}
+  .pin.go img:hover{filter:drop-shadow(0 0 8px var(--paper)) drop-shadow(0 0 3px var(--rouge-d))}
+  .pin .lbl,.spot .lbl{position:absolute;left:0;top:36px;transform:translateX(-50%);white-space:nowrap;
+            font-size:48px;font-style:italic;background:var(--paper);padding:2px 16px 4px 14px;
+            border:3px solid var(--ink);border-left:16px solid var(--c);opacity:0}
+  .badge{position:absolute;left:34px;top:-150px;width:76px;height:76px;border-radius:50%;background:var(--c);color:#fff;
+         border:5px solid var(--paper);box-shadow:0 0 0 3px var(--ink);font:700 46px/76px Georgia,serif;text-align:center}
+  .spot .rose{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;background:var(--rouge-d);
+         border:5px solid var(--paper);box-shadow:0 0 0 3px var(--ink);cursor:pointer}
+  .spot .rose:hover{background:var(--rouge)}
+  .spot .rose.plain{background:var(--ink)}
+  .spot .badge{left:20px;top:-110px}
+  .spot .lbl{top:44px}
+  .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;display:flex;align-items:center;gap:8px;
+        background:var(--paper);border:3px solid var(--c);border-radius:40px;padding:4px 18px 4px 8px;font-size:28px;font-style:italic}
+  .pill img{width:58px}
+  .pill.noicon{padding:4px 18px}
+  /* 右邊的日期頁籤：跟筆記本的頁籤同顏色 */
+  #dayTabs{position:absolute;right:0;top:110px;width:150px;z-index:3}
+  #dayTabs div{height:84px;margin-bottom:8px;background:var(--c);color:#fff;font-size:30px;font-style:italic;line-height:84px;
+        padding-left:20px;border-radius:14px 0 0 14px;cursor:pointer;transform:translateX(30px);opacity:.82;
+        box-shadow:-3px 3px 0 rgba(31,27,29,.25);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  #dayTabs div.on{transform:none;opacity:1}
+  #dayTabs div:hover{opacity:1}
+
+  /* 全景 */
+  .place{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+  .place > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+  .place.noimg{background:#e9dcc5}
+  .place.noimg > img{display:none}
+  /* 沖洗出來的照片：從左下滑進來 */
+  .pola{position:absolute;width:176px;padding:11px 11px 40px;background:#fbf7ef;box-shadow:0 8px 22px rgba(0,0,0,.35);opacity:0}
+  .pola img{width:176px;height:220px;object-fit:cover}
+  .pola.missing{display:none}
+
+  /* 花束 */
+  #bouquetScene{background:#efe4d0}
+  #bqWorld{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+  #bqWorld > img{position:absolute;left:120px;top:0;height:900px}
+  #bqLines{position:absolute;inset:0;pointer-events:none}
+  .roseHit{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;cursor:pointer}
+  .roseHit:hover{box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--rouge-d)}
+  .roseLbl{position:absolute;font-size:27px;font-style:italic;white-space:nowrap;background:var(--paper);padding:3px 14px;cursor:pointer;
+           border:2px solid var(--ink);transform:translateY(-50%)}
+  .roseLbl small{font-size:22px;opacity:.7;margin-left:10px}
+  .roseLbl.r{transform:translate(-100%,-50%)}
+  .roseLbl:hover{background:var(--rouge-d);color:var(--paper)}
+  .roseLbl.later{border-style:dashed;color:#6b5e58}
+
+  /* 左上角的返回鍵：艾菲爾鐵塔回地圖、玫瑰回花束 */
+  #backBtn{position:absolute;left:24px;top:22px;width:92px;height:92px;border-radius:50%;background:var(--paper);
+           border:3px solid var(--ink);overflow:hidden;cursor:pointer;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  #backBtn:hover{border-color:var(--rouge)}
+  #backMap{position:absolute;width:112px;left:-10px;top:-6px}
+  #backRose{position:absolute;inset:0}
+  #backRose img{position:absolute}
+
+  /* 投影片 */
+  .slide{position:absolute;inset:0;background:var(--paper);box-sizing:border-box}
+
+  /* 文字 */
+  .cap{position:absolute;opacity:0;pointer-events:none}
+  .sub{left:0;right:0;bottom:56px;text-align:center}
+  .sub span{display:inline-block;background:rgba(31,27,29,.85);color:var(--paper);font-size:50px;padding:16px 36px;font-style:italic}
+  #title{left:48px;top:60px;width:430px;color:var(--ink);background:rgba(244,236,223,.95);padding:34px 40px}
+  #title h1{font-size:96px;line-height:.95;margin:0;font-weight:400;font-style:italic}
+  #title p{font-size:34px;line-height:1.4;margin:26px 0 0}
+  #title small{display:block;margin-top:18px;font-size:26px;opacity:.75}
+  /* 地圖上的字卡：整個左邊 */
+  .card{left:0;top:0;bottom:0;width:640px;background:var(--paper);padding:56px 52px;border-right:3px solid var(--ink);box-sizing:border-box}
+  .card h2{margin:0 0 20px;font-size:76px;font-weight:400;font-style:italic;line-height:1.02}
+  .card p{margin:0 0 22px;font-size:42px;line-height:1.3}
+  .card .row{display:flex;align-items:center;gap:18px;margin:4px 0 14px;font-size:30px;line-height:1.25}
+  .card .row img{width:104px;flex:none}
+  .card .row b{display:block;font-size:36px;font-weight:400;font-style:italic}
+  .card.mini{bottom:auto;width:560px;left:40px;top:40px;border:3px solid var(--ink);padding:36px 44px}
+  .card.mini p{font-size:36px;margin:0}
+  /* 每天的字卡 */
+  .card.day{border-right:none;box-shadow:inset 18px 0 0 var(--c);padding-left:70px}
+  .card.day .date{font-size:36px;font-style:italic;margin:-10px 0 26px}
+  .card.day ol{list-style:none;margin:0;padding:0}
+  .card.day li{font-size:42px;line-height:1.2;display:flex;gap:14px;align-items:baseline}
+  .card.day li i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;font:700 28px/46px Georgia,serif;text-align:center;font-style:normal}
+  .card.day li.food i{background:var(--rouge-d)}
+  .card.day li em{font-size:30px;opacity:.75;margin-left:auto;padding-left:10px;white-space:nowrap}
+  .card.day .leg{font-size:31px;font-style:italic;color:#5d5350;margin:6px 0 10px 60px}
+
+  /* 景點卡片：共用（整個左邊） */
+  .pc{left:0;top:0;bottom:0;width:720px;box-sizing:border-box;padding:126px 56px 40px;background:var(--paper);color:var(--ink)}
+  .pc h2{font-size:80px;line-height:1;margin:0;font-weight:400;font-style:italic}
+  .pc .day{font-size:36px;margin-top:18px;font-style:italic}
+  .pc p{font-size:41px;line-height:1.28;margin:20px 0 0}
+  .pc .info{margin:24px 0 0;font-size:33px;line-height:1.26}
+  .pc .info div{display:grid;grid-template-columns:160px 1fr;gap:14px;padding:10px 0;border-top:2px solid rgba(128,110,100,.35)}
+  .pc .info dt{font-style:italic;opacity:.72}
+  .pc .info dd{margin:0}
+  .pc .price{font-size:38px;margin-top:22px;padding-top:12px;border-top:3px solid currentColor;display:inline-block}
+  .pc .ic{position:absolute;right:26px;top:8px;width:108px}
+
+  .cat-stay{background:var(--ink);color:var(--paper);border-radius:0 90px 0 0;padding-top:150px;
+            box-shadow:inset 0 0 0 14px var(--ink),inset 0 0 0 16px var(--brass)}
+  .cat-stay::before{content:"";position:absolute;left:50%;top:44px;width:40px;height:40px;margin-left:-20px;border-radius:50%;
+            background:#0e0c0d;box-shadow:0 0 0 7px var(--brass)}
+  .cat-stay h2{color:#e8cf95}
+  .cat-stay .info div{border-color:rgba(201,165,90,.4)}
+  .cat-sight{border-radius:0 30px 30px 0;box-shadow:10px 0 40px rgba(0,0,0,.3)}
+  .cat-museum{padding-left:120px;background:#f7f1e4;box-shadow:inset 0 0 0 4px #4f7186}
+  .cat-museum::before{content:"";position:absolute;left:84px;top:20px;bottom:20px;border-left:4px dashed #4f7186}
+  .cat-museum::after{content:"ADMIT TWO";position:absolute;left:4px;top:50%;width:76px;transform:rotate(-90deg);
+            text-align:center;font-size:24px;letter-spacing:.25em;color:#4f7186;line-height:76px;white-space:nowrap}
+  .cat-museum h2,.cat-museum .price{color:#33566b}
+  .cat-market{background:var(--kraft);clip-path:polygon(0 0,calc(100% - 60px) 0,100% 60px,100% 100%,0 100%);padding-top:136px}
+  .cat-market::before{content:"";position:absolute;left:300px;top:46px;width:30px;height:30px;border-radius:50%;background:#5e4630}
+  .cat-market .info div{border-color:rgba(60,40,20,.3)}
+  .cat-jazz{background:#17141a;color:#e8cf95;box-shadow:inset 0 0 0 3px var(--brass),inset 0 0 0 14px #17141a,inset 0 0 0 16px var(--brass)}
+  .cat-jazz .info div{border-color:rgba(201,165,90,.35)}
+  .cat-cruise{padding-top:146px}
+  .cat-cruise::before{content:"";position:absolute;left:0;right:0;top:0;height:56px;background:var(--seine);border-bottom:4px dashed var(--paper)}
+  .cat-cruise h2{color:#3d6077}
+  .cat-daytrip{background:#eee6d2;padding-top:146px;box-shadow:inset 0 0 0 4px var(--leaf)}
+  .cat-daytrip::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;background:var(--leaf)}
+  .cat-daytrip h2{color:#3e5a32}
+  .cat-fest{background:var(--rouge);color:var(--paper)}
+  .cat-fest h2{font-style:normal;text-transform:uppercase;font-size:74px;letter-spacing:.02em}
+  .cat-fest .info div{border-color:rgba(244,236,223,.4)}
+  .cat-food{background:#fbf6ec;text-align:center;box-shadow:inset 0 0 0 10px #fbf6ec,inset 0 0 0 13px var(--rouge-d),inset 0 0 0 19px #fbf6ec,inset 0 0 0 21px var(--rouge-d)}
+  .cat-food h2{color:var(--rouge-d)}
+  .cat-food .info div{text-align:left}
+
+  #budget,#team,#end,#sources{padding:70px 90px}
+  #budget h2,#team h2,#end h2,#sources h2{font-size:80px;font-weight:400;font-style:italic;margin:0;line-height:1.05}
+  .bars{margin-top:30px;width:1180px}
+  .bar{display:grid;grid-template-columns:300px 1fr 190px;align-items:center;gap:22px;margin:12px 0;font-size:36px}
+  .bar i{display:block;height:38px;background:var(--rouge-d)}
+  .bar span{text-align:right;font-variant-numeric:tabular-nums}
+  .total{margin-top:24px;font-size:44px;border-top:3px solid var(--ink);padding-top:16px;width:1180px;display:flex;justify-content:space-between}
+  .team{display:grid;grid-template-columns:repeat(2,1fr);gap:34px 60px;margin-top:40px}
+  .team div{border-top:4px solid var(--rouge-d);padding-top:14px;font-size:34px;line-height:1.35}
+  .team b{display:block;font-size:44px;font-style:italic;font-weight:400;margin-bottom:6px}
+  .note{font-family:"Microsoft JhengHei",sans-serif;font-size:24px;opacity:.7;margin-top:22px}
+  #endImg{position:absolute;left:800px;top:100px;width:720px;height:640px;border:3px dashed var(--ink);overflow:hidden}
+  #endImg img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.8);opacity:.28}
+  #endImg span{position:absolute;left:24px;bottom:20px;font:30px Consolas,monospace;color:var(--rouge-d);background:var(--paper);padding:4px 12px}
+  #end p{font:36px Consolas,monospace;color:var(--rouge-d)}
+  #sources h2{font-size:56px}
+  #srcList{columns:3;column-gap:40px;font-size:15px;line-height:1.35;margin-top:18px}
+  #srcList div{break-inside:avoid;margin-bottom:4px}
+
+  /* 底部導覽列：滑鼠移到最下面才出現 */
+  #nav{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;justify-content:center;align-items:center;gap:4px;
+       background:rgba(31,27,29,.92);transform:translateY(100%);transition:transform .25s;z-index:7;cursor:default}
+  #nav.on{transform:none}
+  #nav button{font:italic 24px Georgia,serif;color:var(--paper);background:none;border:0;padding:8px 13px;cursor:pointer;border-radius:6px;white-space:nowrap}
+  #nav button:hover{background:rgba(244,236,223,.16)}
+  #nav button.cur{background:var(--paper);color:var(--ink)}
+  #nav button i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+  #progress{position:absolute;left:0;bottom:0;height:6px;background:var(--rouge);width:0;z-index:6}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Right arrow / Space: next. Left arrow: back. Esc: back to the map.">
+
+  <!-- 臥室第一視角。data-z 是圖層到鏡頭的距離，越大越遠 -->
+  <section class="scene" id="bedroom">
+    <div class="layer" data-z="9" id="bSky"><img class="cover" src="assets/web/a1-sky.webp" alt=""></div>
+    <div class="layer" data-z="5" id="bWall">
+      <div class="pane" id="paneL"><img class="cover" src="assets/web/a4-window.webp" alt=""></div>
+      <div class="pane" id="paneR"><img class="cover" src="assets/web/a4-window.webp" alt=""></div>
+      <img class="cover" src="assets/web/a3-wall.webp" alt="">
+    </div>
+    <div class="layer" data-z="3.2" data-side="-1" id="bLamp"><img class="cover" src="assets/web/a6-nightstand.webp" alt=""></div>
+    <div class="layer" data-z="3.2" data-side="1" id="bVase"><img class="cover" src="assets/web/a7-roses.webp" alt=""></div>
+    <div class="layer" data-z="2.4" id="bBed"><img class="cover" src="assets/web/a8-bed.webp" alt=""></div>
+    <div class="layer" id="bDim"></div>
+  </section>
+
+  <section class="scene hidden" id="noteScene"><div id="noteWorld"><img src="assets/web/notebook2.webp" alt=""></div></section>
+  <section class="scene hidden" id="mapScene"><div id="world"></div><div id="dayTabs"></div></section>
+  <div id="phone" class="hidden"><img class="cover" src="assets/web/b1-phone.webp" alt=""></div>
+  <section class="scene hidden" id="bouquetScene">
+    <div id="bqWorld"><img src="assets/web/b2-bouquet.webp" alt=""><svg id="bqLines" viewBox="0 0 1600 900"></svg></div>
+  </section>
+  <div id="places"></div>
+
+  <section class="slide hidden" id="budget">
+    <h2>What it costs</h2>
+    <div class="bars" id="bars"></div>
+    <div class="total"><span>Total for two, 7 days</span><b id="totalTxt"></b></div>
+    <div class="note" id="budgetNote"></div>
+  </section>
+
+  <section class="slide hidden" id="team">
+    <h2>Who did what</h2>
+    <div class="team">
+      <div><b>Member 1</b>The idea and the opening: the morning in Paris, the map, getting around, the notebook</div>
+      <div><b>Member 2</b>Our two hotels, Days 1–2: the Marais, jazz, the Louvre and Orsay</div>
+      <div><b>Member 3</b>Days 3–5: Sainte-Chapelle, the river, Versailles, Montmartre and the tower</div>
+      <div><b>Member 4</b>Days 6–7, the twelve restaurants, the budget and the ending</div>
+    </div>
+  </section>
+
+  <section class="slide hidden" id="end">
+    <div style="width:640px">
+      <h2>Everything is booked.<br>Except her.</h2>
+      <p>girlfriend.png — 404 not found</p>
+    </div>
+    <div id="endImg"><img src="assets/web/her-sunset-eiffel.webp" alt=""><span>not yet available</span></div>
+  </section>
+
+  <section class="slide hidden" id="sources">
+    <h2>Sources &amp; photo credits</h2>
+    <div id="srcList"></div>
+  </section>
+
+  <div id="caps"></div>
+  <div id="backBtn" class="hidden" title="Back">
+    <img id="backMap" src="assets/web/icons/L01-eiffel.webp" alt="Back to the map">
+    <div id="backRose"><img src="assets/web/b2-bouquet.webp" alt="Back to the roses"></div>
+  </div>
+  <nav id="nav"></nav>
+  <div id="progress"></div>
+</main>
+
+<script>
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const clamp = v => Math.min(1, Math.max(0, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+function rng(seed){ return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const svg = (body, vb) => `<svg viewBox="${vb}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const IMG = n => `assets/web/${n}.webp`;
+const ICON = n => `assets/web/icons/${n}.webp`;
+const PHOTO = (key, k) => `assets/web/photos/${key}-${k}.webp`;
+</script>
+<script src="data.js"></script>
+<script>
+/* ---------- 臥室 ---------- */
+const bLayers = [...document.querySelectorAll('#bedroom .layer[data-z]')];
+// 各圖層在 1600x900 上的微調：生圖時位置沒有完全對齊，這裡把它們對到窗洞
+const HOLE = {l:531, r:1072, t:183, b:714};
+(function alignBedroom(){
+  // 窗扇圖：窗框外緣 (x .338–.663, y .08–.73) 對到牆的窗洞
+  const sx = (HOLE.r - HOLE.l) / (.325 * 1746), sy = (HOLE.b - HOLE.t) / (.65 * 900);
+  for (const id of ['paneL', 'paneR']){
+    const img = $(id).firstElementChild;
+    img.style.clipPath = 'inset(0 0 27% 0)';
+    img.style.transform = `translate(${HOLE.l - (-73 + .338*1746*sx)}px,${HOLE.t - .08*900*sy}px) scale(${sx},${sy})`;
+  }
+  const mid = (HOLE.l + HOLE.r) / 2;
+  $('paneL').style.clipPath = `inset(0 ${1600 - mid}px 0 0)`;
+  $('paneR').style.clipPath = `inset(0 0 0 ${mid}px)`;
+  $('bSky').firstElementChild.style.transform = 'translate(73px,0) scale(.78) translateY(40px)';
+  $('bLamp').firstElementChild.style.transform = 'translate(-40px,150px) scale(.92)';
+  $('bVase').firstElementChild.style.transform = 'translate(330px,120px) scale(.78)';
+  $('bBed').firstElementChild.style.transform = 'translate(0,430px)';
+  $('bWall').lastElementChild.style.transform = 'scale(1.05)';
+})();
+
+/* ---------- 地圖 ---------- */
+const river = [[3700,1300],[2900,1190],[2450,1060],[2150,960],[1850,860],[1640,760],[1480,700],[1330,630],[1150,575],[980,570],[820,610],[680,690],[560,800],[430,950],[300,1130],[200,1400],[60,1800],[-100,2100]];
+function distRiver(x, y){
+  let best = 1e9;
+  for (let i = 0; i < river.length - 1; i++){
+    const [ax, ay] = river[i], [bx, by] = river[i+1];
+    const dx = bx-ax, dy = by-ay, t = clamp(((x-ax)*dx + (y-ay)*dy) / (dx*dx + dy*dy));
+    best = Math.min(best, Math.hypot(x - ax - dx*t, y - ay - dy*t));
+  }
+  return best;
+}
+const parks = [[795,890,300,110,60],[600,600,150,90,60],[1180,555,230,80,-16],[1330,930,170,130,0],
+  [60,700,260,760,0],[1950,360,160,120,10],[930,300,90,80,0],[1720,910,130,110,0]];
+function inPark(x, y, pad = 0){
+  return parks.some(([cx,cy,w,h,a]) => {
+    const r = -a*Math.PI/180, dx = x-cx, dy = y-cy;
+    const u = dx*Math.cos(r) - dy*Math.sin(r), v = dx*Math.sin(r) + dy*Math.cos(r);
+    return Math.abs(u) < w/2 + pad && Math.abs(v) < h/2 + pad;
+  });
+}
+(function buildMap(){
+  const R = rng(11); let blocks = '';
+  const tones = ['#e6d6bb','#ddc9aa','#e9dcc5','#e2cfb1'];
+  for (let gy = -720; gy < 2060; gy += 64) for (let gx = -1220; gx < 3620; gx += 76){
+    const x = gx + R()*8, y = gy + R()*8, w = 62 + R()*6, h = 50 + R()*6;
+    if (distRiver(x + w/2, y + h/2) < 58 || inPark(x + w/2, y + h/2, 10)) continue;
+    blocks += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${tones[(R()*4)|0]}"/>`;
+  }
+  let avenues = '';
+  for (let i = 0; i < 12; i++){
+    const a = i * Math.PI / 6 + .1;
+    avenues += `<line x1="720" y1="390" x2="${720 + Math.cos(a)*900}" y2="${390 + Math.sin(a)*900}"/>`;
+  }
+  avenues += `<path d="M1000 520 L1750 650 M900 250 Q1400 300 2000 420 M1100 1000 Q1500 1050 2000 900 M1450 150 L1500 1300"/>`;
+  const parkSvg = parks.map(([cx,cy,w,h,a]) =>
+    `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" fill="#b9c9a0" transform="translate(${cx},${cy}) rotate(${a})"/>`).join('');
+  let trees = '';
+  parks.forEach(([cx,cy,w,h,a]) => { for (let i = 0; i < w*h/1500; i++){
+    const u = (R()-.5)*w*.85, v = (R()-.5)*h*.8, r = a*Math.PI/180;
+    trees += `<circle cx="${cx + u*Math.cos(r) - v*Math.sin(r)}" cy="${cy + u*Math.sin(r) + v*Math.cos(r)}" r="${6+R()*5}" fill="var(--leaf)" opacity=".55"/>`;
+  }});
+  const riverD = 'M' + river.map(p => p.join(' ')).join(' L');
+  let bridges = '';
+  for (let i = 3; i < river.length - 4; i++){
+    const [ax, ay] = river[i], [bx, by] = river[i+1], mx = (ax+bx)/2, my = (ay+by)/2;
+    const ang = Math.atan2(by-ay, bx-ax) * 180 / Math.PI + 90;
+    bridges += `<rect x="-55" y="-6" width="110" height="12" fill="#f7efe2" transform="translate(${mx},${my}) rotate(${ang})"/>`;
+  }
+  $('world').innerHTML = svg(`
+    <rect x="-1200" y="-700" width="4800" height="2750" fill="#efe4d0"/>
+    <circle cx="1250" cy="200" r="170" fill="#e8d9bf"/>
+    ${parkSvg}${trees}${blocks}
+    <g stroke="#f7efe2" stroke-width="16" stroke-linecap="round" fill="none">${avenues}</g>
+    <circle cx="720" cy="390" r="34" fill="#f7efe2"/>
+    <path d="${riverD}" stroke="#7698ad" stroke-width="78" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${riverD}" stroke="var(--seine)" stroke-width="64" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    ${bridges}
+    <ellipse cx="1490" cy="705" rx="72" ry="22" transform="rotate(25 1490 705)" fill="#e6d6bb"/>
+    <ellipse cx="1590" cy="740" rx="40" ry="16" transform="rotate(25 1590 740)" fill="#e6d6bb"/>
+    `,
+    '-1200 -700 4800 2750');
+  Object.assign($('world').firstElementChild.style, {position:'absolute', left:'-1200px', top:'-700px', width:'4800px', height:'2750px'});
+  // 圖釘：由上往下排，下面的蓋住上面的
+  for (const [id, p] of Object.entries(PINS).sort((a, b) => a[1].y - b[1].y)){
+    const el = document.createElement('div');
+    el.className = 'pin'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+    el.innerHTML = `<div class="inner"><img src="${ICON(p.icon)}" alt=""><div class="lbl">${p.name}</div></div>`;
+    $('world').appendChild(el); p.inner = el.firstElementChild; p.lbl = el.querySelector('.lbl');
+  }
+})();
+
+/* ---------- 頁面順序：開場 → 每天（地圖，再照順序進每一站）→ 下次再來 → 花束 → 收尾 ---------- */
+const ptOf = k => PINS[k] || SPOTS[k];
+const pageOf = k => SPOTS[k] && 'page' in SPOTS[k] ? SPOTS[k].page : PAGES[k] ? k : null;
+const STEPS = [];
+const dayStep = {}, pageStep = {}, roseStep = {};
+const placeStep = (key, extra) => {
+  const pg = PAGES[key];
+  return {k:'place', page:key, pt: ptOf(key) ? key : null, img:pg.img, zoom:pg.zoom, cap:pg.cap, extra: extra || pg.skip ? 1 : 0};
+};
+INTRO.forEach(s => STEPS.push(s));
+for (const d of DAYS){
+  dayStep[d.n] = STEPS.length;
+  STEPS.push({k:'map', day:d.n, nav:'Day ' + d.n, navC:d.c});
+  for (const [k] of d.stops){
+    const pk = pageOf(k);
+    if (!pk || pk in pageStep || PAGES[pk].later) continue;
+    pageStep[pk] = STEPS.length;
+    STEPS.push({...placeStep(pk), day:d.n});
+  }
+}
+// 下次再來、在地圖上有位置的：點圖釘才進去
+for (const [pk, pg] of Object.entries(PAGES)) if (pg.later && ptOf(pk)){ pageStep[pk] = STEPS.length; STEPS.push(placeStep(pk, 1)); }
+for (const s of OUTRO){
+  STEPS.push(s);
+  // 花束後面：每朵玫瑰一頁（點玫瑰才進去）
+  if (s.k === 'bouquet') ROSES.forEach((r, i) => { roseStep[i] = STEPS.length; STEPS.push({...placeStep(r.key, 1), hub:'bq', rose:i}); });
+}
+const N = STEPS.length - 1;
+// 給 make_pdf.py：總頁數，和要印的頁（花束後面重複的餐廳頁不印）
+$('stage').dataset.steps = STEPS.length;
+$('stage').dataset.pdf = STEPS.map((s, i) => s.hub === 'bq' && pageStep[s.page] != null ? -1 : i).filter(i => i >= 0).join(',');
+
+/* ---------- 地圖上的行程圖層：路線、編號、交通方式 ---------- */
+const dayKeys = {};   // 每天會用到的地點（含 Trocadéro → 鐵塔）
+DAYS.forEach(d => { dayKeys[d.n] = new Set(d.stops.flatMap(([k]) => [k, pageOf(k)]).filter(Boolean)); });
+
+const routeEls = {}, badgeEls = [], pillEls = [];
+(function buildRoutes(){
+  // 路線畫在地圖底圖上面、圖釘下面
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'svg');
+  g.id = 'routes'; g.setAttribute('viewBox', '0 0 2400 1350');
+  $('world').insertBefore(g, $('world').children[1] || null);
+  for (const d of DAYS){
+    const pts = d.stops.map(([k]) => ptOf(k));
+    let path = `M${pts[0].x} ${pts[0].y}`;
+    d.curves = [];
+    for (let i = 1; i < pts.length; i++){
+      const a = pts[i-1], b = pts[i], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const c = {x: mx - (b.y - a.y) * .2, y: my + (b.x - a.x) * .2};   // 稍微彎一點比較像手畫
+      path += ` Q${c.x} ${c.y} ${b.x} ${b.y}`;
+      d.curves.push({a, c, b});
+    }
+    const casing = document.createElementNS(NS, 'path'), line = document.createElementNS(NS, 'path');
+    for (const p of [casing, line]){ p.setAttribute('d', path); p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1 1'; }
+    casing.style.stroke = 'var(--paper)'; line.style.stroke = d.c;
+    g.appendChild(casing); g.appendChild(line);
+    routeEls[d.n] = {casing, line};
+
+    // 每一站的編號；沒有圖示的站（餐廳、機場、觀景點）畫一個圓點
+    let num = 0;
+    d.stops.forEach(([k], j) => {
+      if (d.stops.slice(0, j).some(([kk]) => kk === k)) return; // 回到同一間飯店：不重複標號
+      num++;
+      const p = ptOf(k), el = document.createElement('div');
+      el.className = 'anchor' + (PINS[k] ? '' : ' spot');
+      el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+      el.innerHTML = `<div class="inner">${PINS[k] ? '' : `<div class="rose${PAGES[pageOf(k)] && PAGES[pageOf(k)].rose != null ? '' : ' plain'}"></div>`}<div class="badge" style="--c:${d.c}">${num}</div></div>`;
+      if (!PINS[k]){
+        const pk = pageOf(k), dot = el.querySelector('.rose');
+        if (pk != null && pageStep[pk] != null) dot.addEventListener('click', e => { e.stopPropagation(); goTo(pageStep[pk]); });
+        else dot.style.cursor = 'default';
+      }
+      $('world').appendChild(el);
+      badgeEls.push({day: d.n, key: k, inner: el.firstElementChild, badge: el.querySelector('.badge')});
+    });
+    // 站與站之間的交通方式
+    d.legs.forEach(([icon, text], j) => {
+      const el = document.createElement('div');
+      el.className = 'anchor';
+      el.innerHTML = `<div class="inner"><div class="pill${icon ? '' : ' noicon'}" style="--c:${d.c}">${icon ? `<img src="${ICON(icon)}" alt="">` : ''}${text}</div></div>`;
+      $('world').appendChild(el);
+      pillEls.push({day: d.n, j, icon, text, el, inner: el.firstElementChild});
+    });
+  }
+})();
+
+/* 圖釘：依種類上色；有對應頁面的可以點；圖釘要在路線上面 */
+for (const [id, p] of Object.entries(PINS)){
+  const el = p.inner.parentElement;
+  $('world').appendChild(el);
+  p.lbl.style.setProperty('--c', CATS[p.cat].c);
+  if (pageStep[id] != null){
+    el.classList.add('go');
+    el.querySelector('img').addEventListener('click', e => { e.stopPropagation(); goTo(pageStep[id]); });
+  }
+}
+// 編號和交通標籤放最上層
+for (const b of [...badgeEls, ...pillEls]) $('world').appendChild(b.inner.parentElement);
+
+/* 右邊的日期頁籤 */
+$('dayTabs').innerHTML = DAYS.map(d => `<div data-day="${d.n}" style="--c:${d.c}">Day ${d.n}</div>`).join('');
+$('dayTabs').querySelectorAll('div').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[+el.dataset.day]); }));
+
+/* ---------- 筆記本：4 頁（2 個跨頁），每天的完整行程，點了飛到那天的地圖 ---------- */
+const noteEls = [];
+(function buildNotebook(){
+  const W = $('noteWorld');
+  const blocks = [...DAYS.map(d => ({d, lines: d.plan})), {later: 1, lines: LATER_PLAN}];
+  // 一頁兩個區塊：第 1 跨頁 = Day 1–4，第 2 跨頁 = Day 5–7 + 下次再來
+  blocks.forEach((b, i) => {
+    const spread = i < 4 ? 1 : 2, k = i % 4, right = k >= 2, top = k % 2;
+    const el = document.createElement('div');
+    el.className = 'nday' + (b.later ? ' later' : '');
+    el.style.left = (right ? 838 : 476) + 'px'; el.style.top = (top ? 462 : 206) + 'px';
+    const d = b.d;
+    el.innerHTML = (d ? `<b style="--c:${d.c}"><i></i>Day ${d.n} · ${d.date.replace(/^(\w{3})\w*/, '$1')}</b>` : `<b>Another time</b>`) +
+      `<ul>${b.lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+    if (d) el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[d.n]); });
+    W.appendChild(el);
+    noteEls.push({el, spread, right});
+  });
+  // 頁籤也可以點
+  [268, 330, 393, 455, 518, 580, 645].forEach((y, i) => {
+    const t = document.createElement('div'); t.className = 'ntab'; t.style.top = (y - 24) + 'px';
+    t.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[i + 1]); });
+    W.appendChild(t);
+  });
+})();
+const NOTE_WIDE = {cx:800, cy:450, z:1}, NOTE_CLOSE = {cx:818, cy:455, z:1.5};
+
+/* 鏡頭：{cx, cy, z}，world 座標 (cx,cy) 對到畫面中心 */
+const CAM_OVERVIEW = {cx:1200, cy:675, z:.6667};
+const CAM_PHONE    = {cx:1250, cy:560, z:1.0};
+const BQ_BASE      = {cx:800, cy:450, z:1};
+function camLerp(a, b, t){ return {cx: lerp(a.cx, b.cx, t), cy: lerp(a.cy, b.cy, t), z: a.z * Math.pow(b.z / a.z, t)}; }
+function camDive(o, pt, zEnd, t){
+  // 目標點的螢幕位置從原本位置平滑移到畫面中心，同時用對數放大，速度感才會均勻
+  const z = o.z * Math.pow(zEnd / o.z, t);
+  const sx = lerp(800 + (pt.x - o.cx) * o.z, 800, t), sy = lerp(450 + (pt.y - o.cy) * o.z, 450, t);
+  return {cx: pt.x - (sx - 800) / z, cy: pt.y - (sy - 450) / z, z};
+}
+// 每天的鏡頭：把當天所有站放進「左邊字卡和右邊頁籤之間」的區域
+const DAY_CAM = {};
+for (const d of DAYS){
+  const pts = d.stops.filter(([k]) => k !== 'cdg').map(([k]) => ptOf(k));
+  const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
+  const y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const z = Math.min(700 / (x1 - x0 + 300), 780 / (y1 - y0 + 380), 1.45);
+  DAY_CAM[d.n] = {cx: (x0 + x1) / 2 - (1045 - 800) / z, cy: (y0 + y1) / 2 - 10 / z, z};
+}
+const camOf = s => s.day ? DAY_CAM[s.day] : CAM_OVERVIEW;
+
+/* ---------- 編號和交通標籤不要互相蓋住 ----------
+   用每天的鏡頭算出螢幕上的位置，一個一個找空位：先放編號，再放交通標籤（沿著路線找） */
+(function layoutLabels(){
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = 'italic 28px Georgia';
+  const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const box = (x, y, w, h) => ({x0: x - w/2, y0: y - h/2, x1: x + w/2, y1: y + h/2});
+  const VIEW = {x0: 670, y0: 16, x1: 1440, y1: 880};
+  for (const d of DAYS){
+    const cam = DAY_CAM[d.n], z = cam.z;
+    const S = p => ({x: 800 + (p.x - cam.cx) * z, y: 450 + (p.y - cam.cy) * z});
+    const W = p => ({x: cam.cx + (p.x - 800) / z, y: cam.cy + (p.y - 450) / z});
+    const taken = [];
+    // 障礙物：圖釘（今天的站比較重要），今天的圓點
+    for (const [id, p] of Object.entries(PINS)){
+      const s = S(p); taken.push({...box(s.x, s.y - 34, 92, 110), w: dayKeys[d.n].has(id) ? 3 : .6});
+    }
+    for (const [k] of d.stops) if (!PINS[k]){ const s = S(ptOf(k)); taken.push({...box(s.x, s.y, 50, 50), w: 3}); }
+    const cost = r => {
+      let c = taken.reduce((sum, b) => sum + area(r, b) * b.w, 0);
+      const inside = area(r, VIEW), all = (r.x1 - r.x0) * (r.y1 - r.y0);
+      return c + (all - inside) * 40;
+    };
+    // 編號：圖釘右上、左上、右邊、左邊……
+    for (const b of badgeEls.filter(b => b.day === d.n)){
+      const s = S(ptOf(b.key)), pin = !!PINS[b.key];
+      const cand = pin ? [[50,-80],[-50,-80],[62,-20],[-62,-20],[50,40],[-50,40],[0,-128],[0,62],[95,-60],[-95,-60]]
+                       : [[38,-38],[-38,-38],[38,38],[-38,38],[52,0],[-52,0],[0,-54],[0,54]];
+      let best = null;
+      cand.forEach(([dx, dy], n) => {
+        const r = box(s.x + dx, s.y + dy, 60, 60), c = cost(r) + n * 30;
+        if (!best || c < best.c) best = {c, dx, dy, r};
+      });
+      taken.push({...best.r, w: 25});
+      b.badge.style.left = best.dx / .62 - 43 + 'px'; b.badge.style.top = best.dy / .62 - 43 + 'px';
+    }
+    // 交通標籤：沿著那一段路線找位置，可以往旁邊偏一點
+    for (const p of pillEls.filter(p => p.day === d.n)){
+      const {a, c, b} = d.curves[p.j];
+      const w = ctx.measureText(p.text).width + (p.icon ? 104 : 46), h = p.icon ? 70 : 50;
+      let best = null;
+      for (const t of [.5, .4, .6, .3, .7, .2, .8, .12, .88]){
+        const u = 1 - t, q = S({x: u*u*a.x + 2*u*t*c.x + t*t*b.x, y: u*u*a.y + 2*u*t*c.y + t*t*b.y});
+        const tx = 2*u*(c.x - a.x) + 2*t*(b.x - c.x), ty = 2*u*(c.y - a.y) + 2*t*(b.y - c.y), L = Math.hypot(tx, ty) || 1;
+        for (const off of [0, 46, -46, 92, -92, 140, -140]){
+          const x = q.x - ty / L * off, y = q.y + tx / L * off;
+          const r = box(x, y, w + 14, h + 10), k = cost(r) + Math.abs(t - .5) * 600 + Math.abs(off) * 4;
+          if (!best || k < best.k) best = {k, x, y, r};
+        }
+      }
+      taken.push({...best.r, w: 25});
+      const wp = W(best);
+      p.el.style.left = wp.x + 'px'; p.el.style.top = wp.y + 'px';
+    }
+  }
+})();
+
+/* ---------- 全景、照片與文字（由 STEPS 產生） ---------- */
+const placeEls = {}, polaEls = {}, capEls = [];
+// 四張照片最後停的位置：畫的、真的、畫的、真的
+const POLA = [['photos', 1], ['photos-real', 3], ['photos', 2], ['photos-real', 1]];
+const POLA_AT = [{x:765, y:636, r:-7}, {x:950, y:664, r:3}, {x:1135, y:640, r:-3}, {x:1320, y:662, r:5}];
+const dayCard = d => {
+  let html = `<h2>Day ${d.n}</h2><div class="date">${d.date} · ${d.title}</div><ol>`;
+  const seen = [];
+  d.stops.forEach(([k, time], j) => {
+    if (j > 0) html += `<div class="leg">${d.legs[j - 1][1]}</div>`;
+    const again = seen.includes(k); if (!again) seen.push(k);
+    const pk = pageOf(k), food = pk && PAGES[pk].rose != null;
+    html += `<li class="${food ? 'food' : ''}"><i>${again ? '↩' : seen.length}</i>${ptOf(k).name}${time ? `<em>${time}</em>` : ''}</li>`;
+  });
+  return html + '</ol>';
+};
+STEPS.forEach((s, i) => {
+  if (s.k === 'place'){
+    const el = document.createElement('section');
+    el.className = 'place hidden';
+    const img = new Image(); img.src = IMG(s.img); img.alt = '';
+    img.onerror = () => el.classList.add('noimg');   // 還沒生的圖：先用素色底
+    el.appendChild(img);
+    polaEls[i] = POLA.map(([dir, k]) => {
+      const p = document.createElement('div');
+      p.className = 'pola missing';
+      const im = new Image(); im.alt = '';
+      im.onload = () => p.classList.remove('missing');
+      im.src = `assets/web/${dir}/${s.page}-${k}.webp`;
+      p.appendChild(im); el.appendChild(p);
+      return p;
+    });
+    $('places').appendChild(el); placeEls[i] = el;
+  }
+  let html = '', cls = 'cap', style = '';
+  if (i === 0){ cls += '" id="title'; html = `<h1>Paris,<br>for Two</h1><p>A luxury travel plan<br>Group 9 · Tourism English</p><small>(the second person is still loading)</small>`; }
+  else if (s.sub){ cls += ' sub'; html = `<span>${s.sub}</span>`; }
+  else if (s.k === 'map' && s.day){ const d = DAYS[s.day - 1]; cls += ' card day'; style = `--c:${d.c}`; html = dayCard(d); }
+  else if (s.card){ cls += ' card' + (s.mini ? ' mini' : ''); html = s.card; style = s.cardStyle || ''; }
+  else if (s.cap){
+    const c = s.cap, pin = PINS[s.page], cat = pin ? pin.cat : 'food';
+    cls += ' pc cat-' + cat;
+    const rows = (c.rows || []).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    html = (cat === 'sight' ? `<img class="ic" src="${ICON(pin.icon)}" alt="">` : '') +
+      `<h2>${c.t}</h2><div class="day">${c.d}</div><p>${c.p}</p>${rows ? `<dl class="info">${rows}</dl>` : ''}` +
+      `<div class="price">${c.$}</div>`;
+  }
+  if (html){
+    $('caps').insertAdjacentHTML('beforeend', `<div class="${cls}" style="${style}" data-step="${i}">${html}</div>`);
+  }
+});
+document.querySelectorAll('#caps .cap').forEach(el => capEls.push({el, s: +el.dataset.step}));
+
+/* 花束上的玫瑰和名牌都可以點，點了直接進那家餐廳；名牌用細線連到玫瑰 */
+let lines = '';
+ROSES.forEach((r, k) => {
+  const go = e => { e.stopPropagation(); goTo(roseStep[k]); };
+  if (!r.bud){
+    const hit = document.createElement('div');
+    hit.className = 'roseHit'; hit.style.left = r.x + 'px'; hit.style.top = r.y + 'px';
+    hit.addEventListener('click', go);
+    $('bqWorld').appendChild(hit);
+    lines += `<line x1="${r.lx}" y1="${r.ly}" x2="${r.x}" y2="${r.y}" stroke="#1f1b1d" stroke-width="2"/><circle cx="${r.x}" cy="${r.y}" r="6" fill="#1f1b1d"/>`;
+  }
+  const lbl = document.createElement('div');
+  lbl.className = 'roseLbl' + (r.r ? ' r' : '') + (r.day ? '' : ' later');
+  lbl.innerHTML = `${PAGES[r.key].cap.t}<small>${r.day ? 'Day ' + r.day : 'next time'}</small>`;
+  Object.assign(lbl.style, {left: r.lx + 'px', top: r.ly + 'px'});
+  lbl.addEventListener('click', go);
+  $('bqWorld').appendChild(lbl); r.lbl = lbl;
+});
+$('bqLines').innerHTML = lines;
+// 返回鍵上的玫瑰：從花束裁 Le Jules Verne 那朵
+(function(){
+  const r = ROSES[0], k = 92 / 150, im = $('backRose').firstElementChild;
+  im.style.height = 900 * k + 'px';
+  im.style.left = -((r.x - 120) - 75) * k + 'px'; im.style.top = -(r.y - 75) * k + 'px';
+})();
+
+/* 預算長條圖 */
+const total = BUDGET.reduce((a, [, v]) => a + v, 0), maxB = Math.max(...BUDGET.map(([, v]) => v));
+$('bars').innerHTML = BUDGET.map(([n, v]) =>
+  `<div class="bar"><div>${n}</div><i style="width:${v / maxB * 100}%"></i><span>€${v.toLocaleString('en')}</span></div>`).join('');
+$('totalTxt').textContent = `€${total.toLocaleString('en')} ≈ NT$${(total * 36 / 1e6).toFixed(2)} million`;
+$('budgetNote').textContent = BUDGET_NOTE;
+$('srcList').innerHTML = SOURCES.map(s => `<div>${s}</div>`).join('');
+
+/* ---------- 底部導覽列：滑鼠移到最下面才出現，點了直接跳過去 ---------- */
+const NAV = STEPS.map((s, i) => s.nav ? {i, name: s.nav, c: s.navC} : null).filter(Boolean);
+$('nav').innerHTML = NAV.map(n => `<button data-i="${n.i}">${n.c ? `<i style="--c:${n.c}"></i>` : ''}${n.name}</button>`).join('');
+$('nav').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); goTo(+b.dataset.i); }));
+$('nav').addEventListener('click', e => e.stopPropagation());
+$('stage').addEventListener('mousemove', e => {
+  const r = $('stage').getBoundingClientRect();
+  $('nav').classList.toggle('on', (e.clientY - r.top) / r.height > .88);
+});
+$('stage').addEventListener('mouseleave', () => $('nav').classList.remove('on'));
+function markNav(pos){
+  let cur = null;
+  for (const n of NAV) if (n.i <= pos + .001) cur = n.i;
+  $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('cur', +b.dataset.i === cur));
+}
+
+/* ---------- 主渲染：畫面完全由 (A, B, t) 決定，所以可以倒播 ---------- */
+const shown = new Map();
+function show(el, on){ if (shown.get(el) !== on){ el.classList.toggle('hidden', !on); shown.set(el, on); } }
+const PHONE_SCREEN = (() => { // 手機螢幕在舞台上的位置（b1-phone 原圖 2856x1472，cover 縮放 .6114，左移 73）
+  const k = 900 / 1472, [x0, y0, x1, y1] = [1200, 272, 1680, 1080];
+  return {x: -73 + x0*k + 6, y: y0*k + 6, w: (x1 - x0)*k - 12, h: (y1 - y0)*k - 12, r: 26};
+})();
+const FULL = {x:0, y:0, w:1600, h:900, r:0};
+const rectLerp = (a, b, t) => ({x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t), r: lerp(a.r, b.r, t)});
+
+function walk(t01, dim){
+  const camera = 2.3 * ease(t01);
+  const bob = Math.sin(t01 * Math.PI * 4) * 6 * Math.sin(t01 * Math.PI);
+  for (const el of bLayers){
+    const z = +el.dataset.z, d = z - camera, s = d > 0 ? z / d : Infinity;
+    if (s > 7){ el.style.visibility = 'hidden'; continue; }
+    el.style.visibility = 'visible';
+    const shift = (+el.dataset.side || 0) * 560 * clamp(t01 / .5);
+    el.style.transform = `translate(${shift}px,${bob * s}px) scale(${s})`;
+  }
+  const open = clamp((t01 - .15) / .6);
+  $('paneL').style.transform = `perspective(1400px) rotateY(${-100 * open}deg)`;
+  $('paneL').style.transformOrigin = `${HOLE.l}px 450px`;
+  $('paneR').style.transform = `perspective(1400px) rotateY(${100 * open}deg)`;
+  $('paneR').style.transformOrigin = `${HOLE.r}px 450px`;
+  $('bDim').style.opacity = dim;
+}
+
+// 某一頁屬於哪一個「中心」：地圖或花束。全景頁會從中心衝進去、再飛回來
+const hubOf = s => s.k === 'map' || (s.k === 'place' && !s.hub) ? 'map' : (s.k === 'bouquet' || s.hub === 'bq') ? 'bq' : null;
+const targetOf = s => s.hub === 'bq' ? ROSES[s.rose] : ptOf(s.page);
+function mapCamAB(A, B, t){
+  const ca = camOf(A), cb = camOf(B), inA = A.k === 'place', inB = B.k === 'place';
+  if (!inA && !inB) return camLerp(ca, cb, t);
+  if (!inA) return ca === cb ? camDive(ca, targetOf(B), 5, t) : t < .5 ? camLerp(ca, cb, 2*t) : camDive(cb, targetOf(B), 5, 2*t - 1);
+  if (!inB) return ca === cb ? camDive(ca, targetOf(A), 5, 1 - t) : t < .5 ? camDive(ca, targetOf(A), 5, 1 - 2*t) : camLerp(ca, cb, 2*t - 1);
+  return fitBetween(ca, targetOf(A), targetOf(B), t, 5, 2);
+}
+function fitBetween(base, a, b, t, zEnd, zMid){
+  // 站到站：只退到「剛好看得到兩個點」的高度，不用每次都退回全圖
+  const fitZ = 1 / Math.max(Math.abs(a.x - b.x) / 800, Math.abs(a.y - b.y) / 560, 1e-3);
+  const z = Math.max(Math.min(base.z, .6667), Math.min(zMid, fitZ));
+  const mid = {cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, z};
+  return t < .5 ? camDive(mid, a, zEnd, 1 - 2*t) : camDive(mid, b, zEnd, 2*t - 1);
+}
+function bqCamAB(A, B, t){
+  const inA = A.k === 'place', inB = B.k === 'place';
+  if (!inA && !inB) return BQ_BASE;
+  if (!inA) return camDive(BQ_BASE, targetOf(B), 4, t);
+  if (!inB) return camDive(BQ_BASE, targetOf(A), 4, 1 - t);
+  return fitBetween(BQ_BASE, targetOf(A), targetOf(B), t, 4, 1.6);
+}
+function placeOps(A, B, t){
+  const inA = A.k === 'place', inB = B.k === 'place';
+  if (inA && inB) return [clamp(1 - 2*t / .4), clamp((2*t - 1 - .55) / .35)];
+  return [inA ? clamp(1 - t / .4) : 0, inB ? clamp((t - .55) / .35) : 0];
+}
+// 文字和照片出現的程度：A 在 t=0、B 在 t=1 時完全出現
+const presence = (key, ka, kb, t) => key === ka ? clamp(1 - 3*t) : key === kb ? clamp(1 - 3*(1 - t)) : 0;
+const isBed = s => ['bed0', 'bed1', 'phone'].includes(s.k);
+// 路線：總覽時 7 條都畫；某一天時那天粗、其他天很淡；plain 的地圖不畫
+function routeLook(s){
+  if (!s || s.plain || (s.k !== 'map' && !(s.k === 'place' && !s.hub))) return null;
+  if (s.k === 'map' && !s.day) return {all: 1};
+  return {day: s.day || null};
+}
+
+function render(P){
+  let i = Math.floor(P), t = P - i;
+  if (i >= N){ i = N - 1; t = 1; }
+  renderAB(STEPS[i], i, STEPS[i + 1], i + 1, t);
+}
+
+function renderAB(A, ka, B, kb, t){
+  const op = {};
+  const set = (key, v) => op[key] = Math.max(op[key] || 0, v);
+  let mapCam = null, clip = null, lift = 0, phoneOp = 0, bqCam = null, noteCam = NOTE_CLOSE;
+
+  /* 臥室三頁：走到窗邊 → 手機升起 → 地圖從螢幕長出來 */
+  if (A.k === 'bed0'){ set('bedroom', 1); walk(t, 0); }
+  else if (A.k === 'bed1'){
+    set('bedroom', 1); walk(1, .5 * t); lift = 1 - ease(t); phoneOp = t > 0 ? 1 : 0;
+    set('map', phoneOp); mapCam = CAM_PHONE; clip = PHONE_SCREEN;
+  } else if (A.k === 'phone'){
+    set('bedroom', 1); walk(1, .5); phoneOp = 1 - clamp(t * 1.6);
+    set('map', 1); mapCam = camLerp(CAM_PHONE, CAM_OVERVIEW, t);
+    clip = rectLerp(PHONE_SCREEN, FULL, ease(t));
+    if (t >= 1) op.bedroom = 0;
+  }
+
+  const hA = hubOf(A), hB = hubOf(B);
+  if ((A.k === 'note') !== (B.k === 'note') && (A.k === 'note' ? B : A).k === 'map'){
+    /* 地圖 ↔ 筆記本：地圖縮回手機，手機放下，露出床上的筆記本（反過來就是拿起手機） */
+    const toNote = B.k === 'note', s = toNote ? t : 1 - t, M = toNote ? A : B;
+    set('note', 1); set('map', 1);
+    mapCam = camOf(M);
+    clip = rectLerp(FULL, PHONE_SCREEN, ease(clamp(s * 2)));
+    phoneOp = clamp(s * 3);
+    lift = ease(clamp(s * 2 - 1));
+    noteCam = camLerp(NOTE_WIDE, NOTE_CLOSE, ease(clamp(s * 2 - 1)));
+  } else if (A.k === 'note' && B.k === 'note'){
+    set('note', 1);   // 翻頁：只換字
+  } else if (hA && hA === hB){
+    /* 地圖或花束中心：衝進景點、飛回來 */
+    const [oa, ob] = placeOps(A, B, t);
+    if (A.k === 'place') set('p' + ka, oa);
+    if (B.k === 'place') set('p' + kb, ob);
+    if (hA === 'map'){ set('map', 1); mapCam = mapCamAB(A, B, t); }
+    else { set('bq', 1); bqCam = bqCamAB(A, B, t); }
+  } else if (!isBed(A)){
+    // 不同種類的頁面之間：交叉淡入淡出
+    const keyOf = (s, k) => s.k === 'place' ? 'p' + k : s.k === 'map' ? 'map' : s.k === 'bouquet' ? 'bq' : s.k === 'note' ? 'note' : s.k === 'slide' ? 's-' + s.id : null;
+    const ca = keyOf(A, ka), cb = keyOf(B, kb);
+    if (ca) set(ca, 1 - ease(t));
+    if (cb) set(cb, ease(t));
+    if (ca === 'map') mapCam = camOf(A); else if (cb === 'map') mapCam = camOf(B);
+  }
+
+  /* 套用 */
+  show($('bedroom'), (op.bedroom || 0) > 0);
+  show($('noteScene'), (op.note || 0) > 0);
+  if (op.note > 0){
+    $('noteScene').style.opacity = op.note;
+    $('noteWorld').style.transform = `translate(${800 - noteCam.cx * noteCam.z}px,${450 - noteCam.cy * noteCam.z}px) scale(${noteCam.z})`;
+    // 兩個跨頁：舊的往左滑走，新的從右邊進來
+    const sp = s => s && s.k === 'note' ? s.spread : null;
+    const sa = sp(A) || sp(B), sb = sp(B) || sp(A);
+    for (const n of noteEls){
+      const v = lerp(n.spread === sa ? 1 : 0, n.spread === sb ? 1 : 0, sa === sb ? 0 : ease(t));
+      const dir = n.spread === sb && sa !== sb ? 1 : -1;
+      n.el.style.opacity = clamp(v * 2 - (sa === sb ? 0 : .5));
+      n.el.style.transform = `translateX(${(1 - v) * 40 * dir}px)`;
+      n.el.style.pointerEvents = v > .5 ? 'auto' : 'none';
+    }
+  }
+  show($('mapScene'), (op.map || 0) > 0);
+  if (op.map > 0){
+    const ms = $('mapScene').style;
+    ms.opacity = op.map;
+    ms.clipPath = clip ? `inset(${clip.y}px ${1600 - clip.x - clip.w}px ${900 - clip.y - clip.h}px ${clip.x}px round ${clip.r}px)` : 'none';
+    ms.transform = lift ? `translateY(${900 * lift}px) rotate(${-5 * lift}deg)` : 'none';
+    ms.transformOrigin = '800px 450px';
+    const c = mapCam || CAM_OVERVIEW;
+    $('world').style.transform = `translate(${800 - c.cx * c.z}px,${450 - c.cy * c.z}px) scale(${c.z})`;
+
+    // 路線與當天的站
+    const la = routeLook(A), lb = routeLook(B);
+    const strong = (l, n) => l && (l.all ? .5 : l.day === n ? 1 : 0);
+    for (const d of DAYS){
+      const sa = strong(la, d.n), sb = strong(lb, d.n);
+      const w = lerp(sa || 0, sb || 0, t);
+      const drawn = (sa >= 1 || (la && la.all)) ? 1 : (sb ? ease(t) : 0);
+      const fade = lerp(la ? (sa ? 1 : .18) : 0, lb ? (sb ? 1 : .18) : 0, t);
+      const r = routeEls[d.n];
+      for (const p of [r.casing, r.line]){ p.style.strokeDashoffset = 1 - drawn; p.style.opacity = fade; }
+      r.line.style.strokeWidth = 5 + 7 * w; r.casing.style.strokeWidth = 11 + 9 * w;
+    }
+    const S = t < .5 ? A : B, today = S.day;
+    const dayFade = n => lerp(la && la.day === n ? 1 : 0, lb && lb.day === n ? 1 : 0, t);
+    for (const b of badgeEls){ b.inner.style.transform = `scale(${.62 / c.z})`; b.inner.style.opacity = dayFade(b.day); }
+    for (const p of pillEls){ p.inner.style.transform = `scale(${1 / c.z})`; p.inner.style.opacity = clamp(dayFade(p.day) * 2 - 1); }
+    for (const [id, p] of Object.entries(PINS)){
+      p.inner.style.transform = `scale(${.62 / c.z})`;
+      const mine = today && dayKeys[today].has(id);
+      p.inner.style.opacity = today ? (mine ? 1 : .3) : (p.later ? .45 : 1);
+      p.lbl.style.opacity = 0;
+    }
+    const onMap = S.k === 'map' && !clip;
+    show($('dayTabs'), onMap);
+    if (onMap) $('dayTabs').querySelectorAll('div').forEach(el => el.classList.toggle('on', +el.dataset.day === today));
+  }
+  show($('phone'), phoneOp > 0);
+  if (phoneOp > 0){
+    const ps = $('phone').style;
+    ps.opacity = phoneOp;
+    ps.transform = `translateY(${900 * lift}px) rotate(${-5 * lift}deg)`; ps.transformOrigin = '800px 450px';
+  }
+  for (const [idx, el] of Object.entries(placeEls)){
+    const v = op['p' + idx] || 0;
+    show(el, v > 0);
+    if (!(v > 0)) continue;
+    el.style.opacity = v; el.firstElementChild.style.transform = `scale(${(1.14 - .12 * v) * (STEPS[idx].zoom || 1)})`;
+    // 照片一張一張從左下滑進來
+    const w = presence(+idx, ka, kb, t);
+    polaEls[idx].forEach((p, k) => {
+      const e = ease(clamp((w * 1.6 - .6 - k * .15) / .4)), at = POLA_AT[k];
+      p.style.opacity = e > 0 ? 1 : 0;
+      p.style.left = lerp(-260, at.x, e) + 'px'; p.style.top = lerp(980, at.y, e) + 'px';
+      p.style.transform = `rotate(${lerp(-28, at.r, e)}deg)`;
+    });
+  }
+  show($('bouquetScene'), (op.bq || 0) > 0);
+  if (op.bq > 0){
+    $('bouquetScene').style.opacity = op.bq;
+    const c = bqCam || BQ_BASE;
+    $('bqWorld').style.transform = `translate(${800 - c.cx * c.z}px,${450 - c.cy * c.z}px) scale(${c.z})`;
+    const lo = clamp(1 - (c.z - 1) * 4);
+    ROSES.forEach(r => r.lbl.style.opacity = lo);
+    $('bqLines').style.opacity = lo;
+  }
+  for (const id of ['budget', 'team', 'end', 'sources']){
+    const v = op['s-' + id] || 0;
+    show($(id), v > 0);
+    if (v > 0) $(id).style.opacity = v;
+  }
+
+  for (const {el, s} of capEls){
+    const v = presence(s, ka, kb, t);
+    el.style.opacity = v; el.style.transform = `translateX(${(1 - v) * -30}px)`;
+  }
+
+  // 返回鍵：在景點裡才出現；地圖的景點用鐵塔，花束的餐廳用玫瑰
+  const S = t < .5 ? A : B;
+  show($('backBtn'), S.k === 'place');
+  if (S.k === 'place'){
+    const bq = backHub(S) === 'bq';
+    $('backMap').style.display = bq ? 'none' : 'block';
+    $('backRose').style.display = bq ? 'block' : 'none';
+  }
+  const pos = k => typeof k === 'number' ? k : resume;
+  const now = lerp(pos(ka), pos(kb), t);
+  $('progress').style.width = now / N * 100 + '%';
+  markNav(t < .5 ? pos(ka) : pos(kb));
+}
+
+/* ---------- 播放控制 ----------
+   at：現在停在哪裡（頁碼，或 'map' / 'bq' 代表按返回鍵回到的地圖／花束）
+   相鄰兩頁用 P 補間（中途可以倒回）；跳頁、返回、點圖釘或玫瑰則直接從起點轉到終點，不會快轉經過中間的頁 */
+let P = 0, at = 0, resume = 0, origin = null, frame = 0, anim = null;
+const HUB = {map: {k:'map', day:null}, bq: {k:'bouquet'}};
+const stepOf = k => typeof k === 'number' ? STEPS[k] : HUB[k];
+// 從哪裡進來，返回就回哪裡：從某天地圖進來回那天，從花束進來回花束
+const backHub = s => { const o = origin != null ? stepOf(origin) : null; return o && o.k === 'bouquet' ? 'bq' : o && o.k === 'map' ? 'map' : hubOf(s); };
+function durFor(a, b){
+  if (a.k === 'bed0' || b.k === 'bed0') return 5200;
+  if (a.k === 'bed1' || (b.k === 'bed1' && a.k !== 'bed0')) return 2800;
+  if (a.k === 'phone') return 3600;
+  if (a.k === 'note' && b.k === 'note') return 1400;
+  if (a.k === 'note' || b.k === 'note') return 3400;
+  if (a.k === 'map' && b.k === 'map' && a.day !== b.day) return 2600;
+  return a.k === 'place' && b.k === 'place' ? 3400 : (a.k === 'place' || b.k === 'place') ? 2600 : 1900;
+}
+function settle(){
+  anim = null;
+  if (typeof at === 'number'){ P = at; render(P); }
+  else renderAB(HUB[at], at, HUB[at], at, 0);
+}
+function goTo(dest){
+  if (typeof dest === 'number'){ if (dest < 0 || dest == null || isNaN(dest)) return; dest = Math.min(N, dest); }
+  cancelAnimationFrame(frame);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cur = anim ? (anim.t < .5 ? anim.a : anim.b) : typeof at === 'number' ? Math.round(P) : at;
+  if (typeof dest === 'number' && STEPS[dest].k === 'place' && stepOf(cur).k !== 'place') origin = cur;
+  if (typeof dest === 'number' && STEPS[dest].k !== 'place') origin = null;
+
+  if (!anim && typeof at === 'number' && typeof dest === 'number' && Math.abs(dest - P) <= 1.01){
+    at = dest;
+    if (reduce){ settle(); return; }
+    const from = P, start = performance.now();
+    const a = STEPS[Math.floor(Math.min(from, dest))], b = STEPS[Math.ceil(Math.max(from, dest))];
+    const total = durFor(a, b) * Math.abs(dest - from);
+    (function tick(now){
+      const t = total ? clamp((now - start) / total) : 1;
+      P = from + (dest - from) * ease(t);
+      render(P);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    })(start);
+    return;
+  }
+
+  const from = cur;
+  at = dest;
+  const A = stepOf(from), B = stepOf(dest);
+  if (reduce || from === dest || isBed(A) || isBed(B)){ settle(); return; }
+  const start = performance.now(), total = durFor(A, B);
+  anim = {a: from, b: dest, t: 0};
+  (function tick(now){
+    const t = clamp((now - start) / total);
+    anim.t = t;
+    renderAB(A, from, B, dest, ease(t));
+    if (t < 1) frame = requestAnimationFrame(tick); else settle();
+  })(start);
+}
+// 方向鍵跳過 extra 頁（只有點圖釘、玫瑰才進去的頁）
+function nextMain(i){ let j = i + 1; while (j < N && STEPS[j].extra) j++; return Math.min(j, N); }
+function prevMain(i){ let j = i - 1; while (j > 0 && STEPS[j].extra) j--; return j; }
+const forward = () => goTo(typeof at === 'number' ? nextMain(at) : nextMain(resume));
+const backward = () => goTo(typeof at === 'number' ? prevMain(at) : resume);
+function goBack(){
+  const here = stepOf(at);
+  if (here.k !== 'place') return;
+  const o = origin;
+  const hub = backHub(here);
+  if (hub === 'map'){
+    HUB.map.day = o != null && stepOf(o).k === 'map' ? stepOf(o).day : here.day || null;
+  }
+  // 方向鍵接下來要從哪裡繼續：extra 頁就回到進來之前的那一頁
+  resume = here.extra && typeof o === 'number' ? o : at;
+  origin = null;
+  goTo(hub);
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)){ e.preventDefault(); forward(); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)){ e.preventDefault(); backward(); }
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(N);
+  if (e.key === 'Escape') goBack();
+  if (/^[1-7]$/.test(e.key)) goTo(dayStep[+e.key]);   // 數字鍵 1–7：直接跳到那天的地圖
+});
+$('stage').addEventListener('click', forward);
+$('backBtn').addEventListener('click', e => { e.stopPropagation(); goBack(); });
+
+function fit(){
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  $('stage').style.transform = `translate(-50%,-50%) scale(${k})`;
+}
+addEventListener('resize', fit);
+fit(); render(0);
+// 除錯：網址加 #5 直接跳到第 5 頁，#5.5 可以看轉場中間；#map、#bq 是返回後的地圖／花束
+if (location.hash){
+  const h = location.hash.slice(1);
+  if (HUB[h]){ at = h; settle(); }
+  else { P = at = Math.min(N, parseFloat(h) || 0); render(P); }
+}
+</script>
+</body>
+</html>

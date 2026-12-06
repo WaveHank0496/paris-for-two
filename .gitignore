@@ -1,0 +1,6 @@
+# 只放簡報本身：原始大圖、備份、PDF 不上傳
+*-backup.html
+*.pdf
+預覽.jpg
+assets/*
+!assets/web/

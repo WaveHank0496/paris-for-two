@@ -81,7 +81,7 @@ const PAGES = {
   chapelle:  {say:"King Louis IX built this chapel for the Crown of Thorns, and it was finished in 1248. The windows show more than 1,100 scenes in glass. Book a time online: the security line is the real wait. A ticket is €22.", img:'c3-sainte-chapelle', zoom:1.09, cap:{t:'The Holy Chapel', fr:'Sainte-Chapelle', d:'Day 3 · 11 a.m.',
      p:'Built by Louis IX for the Crown of Thorns and finished in 1248. More than 1,100 scenes in glass.',
      rows:[['Open', '9 a.m. – 7 p.m. in summer'], ['Next door', 'The flower market, since 1808']], $:'€22 per person'}},
-  notredame: {say:"Five minutes away is Notre-Dame. After the fire in 2019, it opened again in December 2024, and entry is free. The Crown of Thorns, the reason Sainte-Chapelle was built, is kept here today.", img:'c8-seine', cap:{t:'Notre-Dame Cathedral', fr:'Notre-Dame de Paris', d:'Day 3 · noon',
+  notredame: {say:"Five minutes away is Notre-Dame. After the fire in 2019, it opened again in December 2024, and entry is free. The Crown of Thorns, the reason Sainte-Chapelle was built, is kept here today.", img:'c15-notre-dame', cap:{t:'Notre-Dame Cathedral', fr:'Notre-Dame de Paris', d:'Day 3 · noon',
      p:'Rebuilt after the 2019 fire and open again since December 2024. The Crown of Thorns is kept here.',
      rows:[['Open', 'Sunday 8:15 a.m. – 7:30 p.m. (2026)'], ['Towers', 'Book ahead, €16']], $:'Free · book a time online'}},
   flore:     {say:"Lunch is at Café de Flore. Sartre and Simone de Beauvoir used the first floor as their office. We order a coffee and watch Paris walk by. About €40 for two.", img:'r3-cafe-de-flore', rose:2, cap:{t:'Café de Flore', d:'Day 3 · lunch · Saint-Germain',
@@ -240,7 +240,7 @@ const INTRO = [
   {k:'map', plain:1, nav:'Map', say:"Five days, four nights, from the 18th to the 22nd of June, 2027. The pale places are for next time.", card:`<h2>Our Paris</h2><p>5 days, 4 nights<br>18–22 June 2027</p>`, mini:1},
   {k:'map', plain:1, nav:'Plan', say:"Our style is luxury, but slow. Only two or three things a day, and a date every evening: a sunset, a palace, the river at night.", card:`<h2>Luxury,<br>but slow</h2>
      <p>Only two or three things a day, and a date every evening.</p>
-     <figure class="pic"><img src="assets/web/plan-seine.webp" alt=""><figcaption>Every evening is a date.</figcaption></figure>`},
+     <figure class="pic"><img src="assets/web/plan-date.webp" alt=""><figcaption>Every evening is a date.</figcaption></figure>`},
   {k:'map', plain:1, say:"Why June? Three reasons. The sun sets at about 10 p.m., so the evenings are very long. The roses are in bloom. And on the 21st, the whole city plays music for free.", card:`<h2>Why June?</h2>
      <div class="why"><img src="assets/web/her-sunset-eiffel.webp" alt=""><div><b>Sunset ≈ 10 p.m.</b>The longest evenings of the year</div></div>
      <div class="why"><img src="assets/web/plan-roses.webp" alt=""><div><b>Roses in bloom</b>Parks and gardens at their best</div></div>

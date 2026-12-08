@@ -168,7 +168,7 @@ const TOUCHES = {
   buly:        {say:"On Rue Bonaparte, Buly looks like a 19th-century pharmacy. We buy a soap or a perfume there.",
     img:'t10-buly', cap:{t:'Buly', fr:'Officine Universelle Buly', d:'Day 4 · a little gift · Saint-Germain', p:'A perfume shop that looks like an old pharmacy. Call before going: the hours change.', rows:[['Open', 'Mon–Sat (2026, not official)']]}},
   diptyque:    {say:"And Diptyque opened its first shop on Boulevard Saint-Germain in 1961. We take home a candle that smells like Paris.",
-    img:'c9-marais-cafe', cap:{t:'Diptyque', d:'Day 4 · a little gift · Saint-Germain', p:'The first Diptyque shop, opened in 1961. A candle that smells like Paris.', rows:[['Open', 'Mon–Sat, 10:00–19:00 (2026)']]}},
+    img:'t11-diptyque', cap:{t:'Diptyque', d:'Day 4 · a little gift · Saint-Germain', p:'The first Diptyque shop, opened in 1961. A candle that smells like Paris.', rows:[['Open', 'Mon–Sat, 10:00–19:00 (2026)']]}},
 };
 Object.assign(PAGES, TOUCHES);
 

@@ -234,8 +234,8 @@ const ROSES = [
 /* ---------- 開場和收尾的頁（每天的頁由 DAYS 自動產生）。nav：底部導覽列的名字；plain：不畫路線 ---------- */
 const INTRO = [
   {k:'slide', id:'cover', nav:'Start', say:"Good morning. We are Group 9, and this is “Paris, for Two”: a luxury trip for two. Well, the second person is still loading."},
-  {k:'bed0', say:"It's 8 a.m. on our second day in Paris. We arrived yesterday, and this is the view we wake up to.", sub:'8 a.m. The first view of Paris should be this one.'},
-  {k:'bed1', say:"If you go to Paris, this should be your first morning view."},
+  {k:'bed0', say:"It's 8 a.m. on our second day in Paris. We arrived yesterday, and this is the view we wake up to.", sub:'8 a.m. Our second morning in Paris.'},
+  {k:'bed1', say:"If you go to Paris, this should be your first morning view.", sub:'The first view of Paris should be this one.'},
   {k:'phone', say:"Everything we planned is in one map. Let us show you.", sub:'Everything we planned is saved in one map.'},
   {k:'map', plain:1, nav:'Map', say:"Five days, four nights, from the 18th to the 22nd of June, 2027. The pale places are for next time.", card:`<h2>Our Paris</h2><p>5 days, 4 nights<br>18–22 June 2027</p>`, mini:1},
   {k:'map', plain:1, nav:'Plan', say:"Our style is luxury, but slow. Only two or three things a day, and a date every evening: a sunset, a palace, the river at night.", card:`<h2>Luxury,<br>but slow</h2>

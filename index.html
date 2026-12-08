@@ -696,8 +696,8 @@ $('bars').innerHTML = BUDGET.map(([n, v]) =>
 $('totalTxt').textContent = `€${total.toLocaleString('en')} ≈ NT$${(total * 36 / 1e6).toFixed(2)} million`;
 $('budgetNote').textContent = BUDGET_NOTE;
 $('srcList').innerHTML = SOURCES.map(s => `<div>${s}</div>`).join('');
-$('coverNames').innerHTML = Object.values(MEMBERS).join(' · ');
-$('teamList').innerHTML = Object.entries(TEAM).map(([n, t]) => `<div><b>${MEMBERS[n]}</b>${t}</div>`).join('');
+$('coverNames').innerHTML = NAMES.join(' · ');
+$('teamList').innerHTML = Object.entries(PARTS).map(([n, t]) => `<div><b>${t.who || 'Part ' + n}</b>${t.what}</div>`).join('');
 
 /* ---------- 底部導覽列：滑鼠移到最下面才出現，點了直接跳過去 ---------- */
 const NAV = STEPS.map((s, i) => s.nav ? {i, name: s.nav, c: s.navC} : null).filter(Boolean);
@@ -1071,11 +1071,11 @@ function updateNotes(){
   const d = notesWin.document, cur = typeof at === 'number' ? at : resume, s = STEPS[cur];
   const m = MAIN.indexOf(cur), nx = nextMain(cur);
   d.getElementById('pos').textContent = (typeof at === 'number' ? '' : '(back on the map) ') + (m >= 0 ? `Page ${m + 1} / ${MAIN.length}` : 'Extra page (only if asked)');
-  d.getElementById('who').textContent = MEMBERS[whoOf(cur)];
+  d.getElementById('who').textContent = partName(whoOf(cur));
   d.getElementById('ttl').textContent = titleOf(s);
   d.getElementById('say').textContent = s.say || '';
   d.getElementById('say').className = s.extra ? 'extra' : '';
-  d.getElementById('next').textContent = nx !== cur ? `Next: ${titleOf(STEPS[nx])} (${MEMBERS[whoOf(nx)]})` : 'Last page';
+  d.getElementById('next').textContent = nx !== cur ? `Next: ${titleOf(STEPS[nx])} (${partName(whoOf(nx))})` : 'Last page';
 }
 setInterval(() => {
   if (!notesWin || notesWin.closed) return;

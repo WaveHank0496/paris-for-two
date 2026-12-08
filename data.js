@@ -57,9 +57,9 @@ const SPOTS = {
    say：講稿（講稿模式和講稿.md 都從這裡來）
    later:1：這次沒排進行程，點圖釘或玫瑰才進去（下次再來）。skip:1：方向鍵跳過這一頁 */
 const PAGES = {
-  pavillon:  {say:"Our second hotel is named after Queen Anne of Austria. It's a 17th-century house on Place des Vosges, and you walk in through stone arcades into a quiet courtyard. Every one of its 56 rooms is different, from about €600 a night.", img:'h1-pavillon', cap:{t:'Pavillon de la Reine', d:'Nights 3–4 · Place des Vosges',
+  pavillon:  {say:"Our second hotel is named after Queen Anne of Austria. It's a 17th-century house on Place des Vosges, and you walk in through stone arcades into a quiet courtyard. Every one of its 56 rooms is different, about €840 a night.", img:'h1-pavillon', cap:{t:'Pavillon de la Reine', d:'Nights 3–4 · Place des Vosges',
      p:'Named after Queen Anne of Austria. A 17th-century house on Place des Vosges, hidden behind stone arcades.',
-     rows:[['Métro', 'Saint-Paul · Chemin Vert'], ['Rooms', '56, every one different']], $:'Deluxe room from €600 a night'}},
+     rows:[['Métro', 'Saint-Paul · Chemin Vert'], ['Rooms', '56, every one different']], $:'Deluxe room ≈ €844 a night'}},
   breizh:    {later:1, say:"Breizh Café: buckwheat galettes and Breton cider. Mains are €7 to €15.", img:'r6-breizh-cafe', rose:5, cap:{t:'Breizh Café', d:'Another time · Le Marais',
      p:'Buckwheat galettes with ham, cheese and egg, and Breton cider. Their first Paris café, opened in 2006.', $:'Mains €7–15'}},
   marais:    {later:1, say:"The Marais: old streets and stone arcades. It's free to wander.", img:'c9-marais-cafe', cap:{t:'Le Marais', d:'Another time',
@@ -95,9 +95,9 @@ const PAGES = {
      p:'Alain Ducasse on a silent electric boat. Two hours on the river, past the tower while it sparkles.',
      rows:[['Boarding', 'Port Debilly, by the tower'], ['Getting there', 'Taxi, about 20 min']], $:'4 courses €175 per person'}},
 
-  shangri:   {say:"Our first hotel was built for Prince Roland Bonaparte, Napoleon's grand-nephew. Our balcony looks straight at the Eiffel Tower, and after dark the tower sparkles for five minutes every hour. It's our biggest cost: about €3,430 a night.", img:'h2-shangri-la', cap:{t:'Shangri-La', d:'Nights 1–2 · facing the tower',
+  shangri:   {say:"Our first hotel was built for Prince Roland Bonaparte, Napoleon's grand-nephew. Our balcony looks straight at the Eiffel Tower, and after dark the tower sparkles for five minutes every hour. It's our biggest cost: about €4,000 a night.", img:'h2-shangri-la', cap:{t:'Shangri-La', d:'Nights 1–2 · facing the tower',
      p:"Built for Prince Roland Bonaparte, Napoleon's grand-nephew. Our balcony looks straight at the Eiffel Tower.",
-     rows:[['Métro', 'Iéna, line 9'], ['At night', 'The tower sparkles every hour']], $:'Eiffel View Room ≈ €3,430 a night'}},
+     rows:[['Métro', 'Iéna, line 9'], ['At night', 'The tower sparkles every hour']], $:'Terrace Eiffel View Room ≈ €4,000 a night'}},
   versailles:{say:"Louis XIV moved here in 1682. We see the palace and the gardens by day. On summer Saturdays there are the Night Fountains, from 8:30 to 11 p.m., with music and fireworks at the end. The night show is about €35.", img:'c4-versailles', cap:{t:'Versailles', d:'Day 2 · Saturday',
      p:'Louis XIV moved here in 1682. The palace by day, and fountains and fireworks after dark.',
      rows:[['Getting there', 'RER C, about 1 hour'], ['Night', 'Fountains 8:30 – 11:05 p.m.'], ['Home', 'A car, not the last train']], $:'Passport €37 · fountains ≈ €35'}},
@@ -171,15 +171,18 @@ const DAYS = [
    legs:[['T02-sedan','Driver · 45–60 min']],
    plan:['8:00 Driver to the airport', '11:20 EVA Air BR88 home']},
 ];
-/* 誰講哪一段 */
+/* 哪幾天是第幾個 part */
 const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:4, 5:4}, outro:4};
-const MEMBERS = {1:'Member 1', 2:'陳威廷', 3:'劉紘毅', 4:'許良宏'};   // 封面、分工頁、講稿都用這裡的名字
-const TEAM = {
-  1: 'The idea and the opening: the morning in Paris, the map, getting around, the notebook',
-  2: 'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles',
-  3: 'Day 3: Pavillon de la Reine, Sainte-Chapelle, lunch on the Left Bank, dinner on the Seine',
-  4: 'Days 4–5: the Louvre, the music festival, jazz, the twelve roses, the budget and the ending',
+/* 封面上的名字 */
+const NAMES = ['陳威廷', '劉紘毅', '許良宏'];
+/* 4 個 part：誰認領了就把名字填進 who，分工頁和講稿模式會自動顯示 */
+const PARTS = {
+  1: {who:'', what:'The idea and the opening: the morning in Paris, the map, getting around, the notebook'},
+  2: {who:'', what:'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles'},
+  3: {who:'', what:'Day 3: Pavillon de la Reine, Sainte-Chapelle, lunch on the Left Bank, dinner on the Seine'},
+  4: {who:'', what:'Days 4–5: the Louvre, the music festival, jazz, the twelve roses, the budget and the ending'},
 };
+const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
 const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Baudy', 'Plénitude · Le Train Bleu', 'Saxe-Breteuil market, Rodin'];
 
 /* 花束：11 朵玫瑰（x, y）＋名牌位置（lx, ly；r = 名牌在左邊、靠右對齊）。Baudy 沒有玫瑰，只有名牌。
@@ -220,7 +223,7 @@ const INTRO = [
 ];
 const OUTRO = [
   {k:'bouquet', nav:'Roses', say:"We kept the restaurants as a bouquet. Every rose is one table: four are in this trip, and eight wait for next time.", card:`<h2>Twelve roses</h2><p>Every rose is a table. Four are in this trip, eight wait for next time.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
-  {k:'slide', id:'budget', nav:'Budget', say:"For two people, five days: about €22,200, or 800,000 Taiwan dollars. Flights and hotels are most of it."},
+  {k:'slide', id:'budget', nav:'Budget', say:"For two people, five days: about €24,000, or 870,000 Taiwan dollars. Flights and hotels are most of it."},
   {k:'slide', id:'team', nav:'Team', say:"This is how we shared the work."},
   {k:'slide', id:'end', nav:'End', say:"Everything is booked. The flights, the hotels, the restaurants. Everything except her. Thank you."},
   {k:'slide', id:'sources', nav:'Sources', say:"(No need to speak. Stay on the last page for questions.)"},
@@ -229,12 +232,13 @@ const OUTRO = [
 /* 預算（歐元，兩人，5 天）。依 2026 年價格；機票沿用 2026 年同航線票價，餐飲、交通、旅拍為估算
    餐飲：Jules Verne 690＋Ore 200＋遊船 350＋Flore 40＋Angelina 80＋其他餐約 400
    交通：機場接送 2 × €127＋地鐵、計程車、凡爾賽叫車　門票：羅浮宮、聖禮拜堂、夜間噴泉、爵士 */
-const BUDGET = [['Flights', 9156], ['Hotels', 8060], ['Food', 1800], ['Transport', 500], ['Tickets & jazz', 250], ['Photographer', 450], ['10% reserve', 2022]];
-const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Shangri-La 2 nights × €3,430 + Pavillon de la Reine 2 nights × €600. Based on 2026 prices; food, transport and the photographer are estimates.';
+const BUDGET = [['Flights', 9156], ['Hotels', 9688], ['Food', 1800], ['Transport', 500], ['Tickets & jazz', 250], ['Photographer', 450], ['10% reserve', 2184]];
+const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Shangri-La Terrace Eiffel View 2 nights × €4,000 + Pavillon de la Reine Deluxe 2 nights × €844 (Booking.com rates for April 2027; June is not open yet). Other prices are 2026; food, transport and the photographer are estimates.';
 
 /* 來源頁 */
 const SOURCES = [
   'Prices and hours: official sites of each venue, 2026 (louvre.fr, musee-orsay.fr, monuments-nationaux.fr, chateauversailles.fr, toureiffel.paris, sacre-coeur-montmartre.com, claudemonetgiverny.fr, guide.michelin.com, ducasse-seine.com, bouillon-chartier.com, dupainetdesidees.com)',
+  'Hotel rates: booking.com/hotel/fr/shangri-la-paris.html and booking.com/hotel/fr/le-pavillon-de-la-reine.html, checked Dec 2026 for April 2027 (June 2027 not open yet).',
   'Métro and RER fares: ratp.fr, iledefrance-mobilites.fr, 2026. Travel times between stops are estimated from distance and number of stations.',
   'Night Fountains: chateauversailles-spectacles.fr (2026 season). Fête de la Musique: culture.gouv.fr. Exchange rate: Bank of Taiwan, 5 Dec 2026.',
   'Illustrations are AI-generated in our own style. Snapshot photos are AI redraws of these Wikimedia Commons photos:',

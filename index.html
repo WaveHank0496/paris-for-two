@@ -580,14 +580,13 @@ const NOTE_X = [476, 838];   // 左頁、右頁的字從這裡開始
       add(el, p);
     }
   });
-  // 每一頁的內容在紙上上下置中（紙面 y 195–725）
+  // 每一頁的內容從第二條線往下排（紙面 y 195–725）
   const GAP = 34;
   const sc = $('noteScene'), hid = sc.classList.contains('hidden');   // 要量高度，先暫時顯示
   sc.classList.remove('hidden'); sc.style.visibility = 'hidden';
   NOTE_PAGES.forEach((items, p) => {
     const els = noteEls.filter(n => n.spread === Math.floor(p / 2) + 1 && n.right === p % 2).map(n => n.el);
-    const total = els.reduce((h, el) => h + el.offsetHeight, 0) + GAP * (els.length - 1);
-    let y = 195 + Math.max(24, (530 - total) / 2);
+    let y = 238;   // 從紙上第二條線開始往下排
     for (const el of els){ el.style.top = y + 'px'; y += el.offsetHeight + GAP; }
   });
   if (hid) sc.classList.add('hidden'); sc.style.visibility = '';

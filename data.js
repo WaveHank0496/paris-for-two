@@ -174,10 +174,10 @@ const DAYS = [
 /* 哪幾天是第幾個 part */
 const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:4, 5:4}, outro:4};
 /* 封面上的名字 */
-const NAMES = ['陳威廷', '劉紘毅', '許良宏'];
+const NAMES = ['梁敬翰', '陳威廷', '劉紘毅', '許良宏'];
 /* 4 個 part：誰認領了就把名字填進 who，分工頁和講稿模式會自動顯示 */
 const PARTS = {
-  1: {who:'', what:'The idea and the opening: the morning in Paris, the map, getting around, the notebook'},
+  1: {who:'梁敬翰', what:'The idea and the opening: the morning in Paris, the map, getting around, the notebook'},
   2: {who:'', what:'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles'},
   3: {who:'', what:'Day 3: Pavillon de la Reine, Sainte-Chapelle, lunch on the Left Bank, dinner on the Seine'},
   4: {who:'', what:'Days 4–5: the Louvre, the music festival, jazz, the twelve roses, the budget and the ending'},
@@ -205,8 +205,8 @@ const ROSES = [
 /* ---------- 開場和收尾的頁（每天的頁由 DAYS 自動產生）。nav：底部導覽列的名字；plain：不畫路線 ---------- */
 const INTRO = [
   {k:'slide', id:'cover', nav:'Start', say:"Good morning. We are Group 9, and this is “Paris, for Two”: a luxury trip for two. Well, the second person is still loading."},
-  {k:'bed0', say:"It's 8 a.m. on our second day in Paris. We arrived yesterday, and this is the view we wake up to.", sub:'Day 2 · 8 a.m. · the Shangri-La'},
-  {k:'bed1', say:"If you go to Paris, this should be your first morning view.", sub:'The first view of Paris should be this one.'},
+  {k:'bed0', say:"It's 8 a.m. on our second day in Paris. We arrived yesterday, and this is the view we wake up to.", sub:'8 a.m. The first view of Paris should be this one.'},
+  {k:'bed1', say:"If you go to Paris, this should be your first morning view."},
   {k:'phone', say:"Everything we planned is in one map. Let us show you.", sub:'Everything we planned is saved in one map.'},
   {k:'map', plain:1, nav:'Map', say:"Five days, four nights, from the 18th to the 22nd of June, 2027. The pale places are for next time.", card:`<h2>Our Paris</h2><p>5 days, 4 nights<br>18–22 June 2027</p>`, mini:1},
   {k:'map', plain:1, nav:'Plan', say:"Our style is luxury, but slow: only two or three things a day. Why June? The sun sets at 10 p.m., the roses are blooming, and on the 21st the whole city plays music for free.", card:`<h2>The plan</h2>

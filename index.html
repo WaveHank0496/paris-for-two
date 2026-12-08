@@ -31,6 +31,12 @@
   #noteScene{background:#e9e4e4;overflow:hidden}
   #noteWorld{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
   #noteWorld > img{position:absolute;left:-6px;top:0;height:900px}
+  /* 翻頁：右頁沿著書脊翻到左邊 */
+  #leaf{position:absolute;left:802px;top:195px;width:377px;height:530px;transform-origin:0 50%;transform-style:preserve-3d;display:none;z-index:2;pointer-events:none}
+  #leaf div{position:absolute;inset:0;backface-visibility:hidden;background:url(assets/web/notebook2.webp) no-repeat;background-size:1612px 900px}
+  #leaf .f{background-position:-808px -195px}
+  #leaf .b{background-position:-431px -195px;transform:rotateY(180deg)}
+  #leaf div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(80,50,40,var(--sh,0)),rgba(80,50,40,0) 60%)}
   .nday{position:absolute;width:312px;padding:4px 6px;cursor:pointer;font-family:"Segoe Print","Bradley Hand",Georgia,serif;color:#2b2326}
   .nday:hover{background:rgba(196,49,59,.08)}
   .nday b{display:block;font-size:23px;font-weight:700;line-height:1.2;margin-bottom:4px}
@@ -98,7 +104,7 @@
   .roseLbl small{font-size:22px;opacity:.7;margin-left:10px}
   .roseLbl.r{transform:translate(-100%,-50%)}
   .roseLbl:hover{background:var(--rouge-d);color:var(--paper)}
-  .roseLbl.later{border-style:dashed;color:#6b5e58}
+  .roseLbl.main{background:var(--rouge-d);color:var(--paper);border-color:var(--rouge-d)}
 
   /* 左上角的返回鍵：艾菲爾鐵塔回地圖、玫瑰回花束 */
   #backBtn{position:absolute;left:24px;top:22px;width:92px;height:92px;border-radius:50%;background:var(--paper);
@@ -128,6 +134,35 @@
   .card .row b{display:block;font-size:36px;font-weight:400;font-style:italic}
   .card.mini{bottom:auto;width:560px;left:40px;top:40px;border:3px solid var(--ink);padding:36px 44px}
   .card.mini p{font-size:36px;margin:0}
+  /* 計畫卡：下面放一張大圖 */
+  .card .pic{margin:26px 0 0;position:relative}
+  .card .pic img{width:100%;height:380px;object-fit:cover;display:block;border:3px solid var(--ink)}
+  .card .pic figcaption{font-size:30px;font-style:italic;margin-top:12px;opacity:.8}
+  .card .why{display:flex;gap:24px;align-items:center;margin:0 0 36px}
+  .card h2 + .why{margin-top:48px}
+  .card .why img{width:200px;height:200px;object-fit:cover;flex:none;border:3px solid var(--ink);background:#efe4d0}
+  .card .why img.fit{object-fit:contain;padding:6px;box-sizing:border-box}
+  .card .why b{display:block;font-size:40px;font-weight:400;font-style:italic;line-height:1.1;margin-bottom:6px}
+  .card .why div{font-size:30px;line-height:1.25}
+  /* 交通卡：寬版，上面一張長榮登機證，下面四格 */
+  .card.wide{width:1020px}
+  .card.wide h2{margin-bottom:26px}
+  .pass{display:flex;flex-wrap:wrap;border-radius:18px;overflow:hidden;background:#fffdf7;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:"Segoe UI",Arial,sans-serif;color:#1d3b2f}
+  .pass-top{flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;background:#00694b;color:#fff;padding:14px 30px;box-sizing:border-box;border-bottom:8px solid #f0861e}
+  .pass-top b{font:800 38px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+  .pass-top span{font-size:22px;letter-spacing:.08em}
+  .pass-main{flex:1;padding:22px 30px 24px}
+  .pass-route{display:flex;align-items:center;gap:26px;font-size:24px;color:#5a6e64}
+  .pass-route big{display:block;font:800 76px/1 "Segoe UI",Arial,sans-serif;color:#00694b}
+  .pass-route img{width:130px}
+  .pass-info{display:flex;gap:30px;margin-top:16px;font-size:26px;font-weight:600;white-space:nowrap}
+  .pass-info small,.pass-stub small{display:block;font-size:17px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#f0861e}
+  .pass-stub{flex:0 0 200px;border-left:3px dashed #b9c7bf;padding:22px 26px;font-size:22px;line-height:1.35;background:#f4f8f5}
+  .pass-stub big{display:block;font:800 44px/1.1 "Segoe UI",Arial,sans-serif;color:#00694b}
+  .card.wide .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;margin-top:30px}
+  .card.wide .row{font-size:28px;margin:0}
+  .card.wide .row img{width:150px}
+  .card.wide .row b{font-size:38px}
   /* 每天的字卡 */
   .card.day{border-right:none;box-shadow:inset 18px 0 0 var(--c);padding-left:70px}
   .card.day .date{font-size:36px;font-style:italic;margin:-10px 0 26px}
@@ -142,6 +177,7 @@
   /* 景點卡片：共用（整個左邊） */
   .pc{left:0;top:0;bottom:0;width:720px;box-sizing:border-box;padding:126px 56px 40px;background:var(--paper);color:var(--ink)}
   .pc h2{font-size:80px;line-height:1;margin:0;font-weight:400;font-style:italic}
+  .pc h2 small{display:block;font-size:36px;margin-top:8px;opacity:.7}
   .pc .day{font-size:36px;margin-top:18px;font-style:italic}
   .pc p{font-size:41px;line-height:1.28;margin:20px 0 0}
   .pc .info{margin:24px 0 0;font-size:33px;line-height:1.26}
@@ -181,15 +217,18 @@
   .cat-food h2{color:var(--rouge-d)}
   .cat-food .info div{text-align:left}
 
-  #cover{background:#efe4d0;padding:0}
-  #cover > img{position:absolute;left:0;top:-70px;width:2000px}
-  #coverCard{position:absolute;left:90px;top:80px;width:620px;height:740px;background:rgba(244,236,223,.94);box-shadow:0 12px 40px rgba(60,40,20,.25)}
-  #coverFrame{position:absolute;inset:0}
-  #coverText{position:absolute;left:78px;right:60px;top:104px}
-  #cover h1{font-size:118px;line-height:.95;white-space:nowrap;margin:0;font-weight:400;font-style:italic}
-  #cover p{font-size:32px;margin:46px 0 0;line-height:1.3;white-space:nowrap}
-  #cover p.who{margin-top:12px;font-size:31px;font-style:italic;color:#7a5c22}
-  #coverNames{margin-top:56px;padding-top:26px;border-top:2px solid #c9a55a;font-size:31px;line-height:1.5}
+  @font-face{font-family:"NamesSerif";src:url(assets/web/fonts/names-serif-tc.woff2) format("woff2")}
+  #cover{background:radial-gradient(ellipse at 40% 45%,#fbf3d6 0%,#f5e6b8 70%,#eed9a0 100%);padding:0}
+  #coverFrame{position:absolute;inset:0;width:1600px;height:900px}
+  /* 右邊的拱形窗：裡面是鐵塔 */
+  #coverArch{position:absolute;left:930px;top:120px;width:500px;height:660px;border-radius:250px 250px 6px 6px;overflow:hidden;
+             box-shadow:0 0 0 5px #f8ecc4,0 0 0 8px #c9a55a,0 0 0 14px #f8ecc4,0 0 0 15.5px #c9a55a,0 18px 40px rgba(110,80,20,.25)}
+  #coverArch img{position:absolute;height:740px;left:-500px;top:-40px}
+  #coverText{position:absolute;left:150px;top:170px;width:700px}
+  #cover h1{font-size:140px;line-height:.95;margin:0;font-weight:400;font-style:italic;color:#2b2326}
+  #cover p{font-size:36px;margin:48px 0 0;line-height:1.3;color:#3a3033}
+  #cover p.who{margin-top:12px;font-size:32px;font-style:italic;color:#8a6420}
+  #coverNames{margin-top:56px;padding-top:28px;border-top:2px solid #c9a55a;width:560px;font:500 34px/1.5 Georgia,"NamesSerif","Noto Serif TC",serif;letter-spacing:.06em;color:#3a3033}
   #budget,#team,#end,#sources{padding:70px 90px}
   #budget h2,#team h2,#end h2,#sources h2{font-size:80px;font-weight:400;font-style:italic;margin:0;line-height:1.05}
   .bars{margin-top:30px;width:1180px}
@@ -199,12 +238,14 @@
   .total{margin-top:24px;font-size:44px;border-top:3px solid var(--ink);padding-top:16px;width:1180px;display:flex;justify-content:space-between}
   .team{display:grid;grid-template-columns:repeat(2,1fr);gap:34px 60px;margin-top:40px}
   .team div{border-top:4px solid var(--rouge-d);padding-top:14px;font-size:34px;line-height:1.35}
-  .team b{display:block;font-size:44px;font-style:italic;font-weight:400;margin-bottom:6px}
+  .team b{display:block;font-size:44px;font-style:italic;font-weight:400;margin-bottom:6px;font-family:Georgia,"NamesSerif","Noto Serif TC",serif}
   .note{font-family:"Microsoft JhengHei",sans-serif;font-size:24px;opacity:.7;margin-top:22px}
   #endImg{position:absolute;left:800px;top:100px;width:720px;height:640px;border:3px dashed var(--ink);overflow:hidden}
   #endImg img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.8);opacity:.28}
   #endImg span{position:absolute;left:24px;bottom:20px;font:30px Consolas,monospace;color:var(--rouge-d);background:var(--paper);padding:4px 12px}
   #end p{font:36px Consolas,monospace;color:var(--rouge-d)}
+  #thanks{margin-top:150px;font-size:120px;font-style:italic;line-height:1;color:var(--ink)}
+  #thanks small{display:block;font-size:34px;margin-top:22px;opacity:.7;letter-spacing:.04em}
   #sources h2{font-size:56px}
   #srcList{columns:3;column-gap:40px;font-size:15px;line-height:1.35;margin-top:18px}
   #srcList div{break-inside:avoid;margin-bottom:4px}
@@ -237,7 +278,7 @@
     <div class="layer" id="bDim"></div>
   </section>
 
-  <section class="scene hidden" id="noteScene"><div id="noteWorld"><img src="assets/web/notebook2.webp" alt=""></div></section>
+  <section class="scene hidden" id="noteScene"><div id="noteWorld"><img src="assets/web/notebook2.webp" alt=""><div id="leaf"><div class="f"></div><div class="b"></div></div></div></section>
   <section class="scene hidden" id="mapScene"><div id="world"></div><div id="dayTabs"></div></section>
   <div id="phone" class="hidden"><img class="cover" src="assets/web/b1-phone.webp" alt=""></div>
   <section class="scene hidden" id="bouquetScene">
@@ -246,22 +287,20 @@
   <div id="places"></div>
 
   <section class="slide hidden" id="cover">
-    <img src="assets/web/a1-sky.webp" alt="">
-    <div id="coverCard">
-      <svg id="coverFrame" viewBox="0 0 620 740" width="620" height="740" aria-hidden="true">
-        <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#a8832f"/><stop offset=".35" stop-color="#e8cf95"/><stop offset=".6" stop-color="#c9a55a"/><stop offset="1" stop-color="#8f6d26"/></linearGradient></defs>
-        <rect x="4" y="4" width="612" height="732" fill="none" stroke="url(#gold)" stroke-width="3"/>
-        <path d="M46 16 H574 A30 30 0 0 0 604 46 V694 A30 30 0 0 0 574 724 H46 A30 30 0 0 0 16 694 V46 A30 30 0 0 0 46 16 Z" fill="none" stroke="url(#gold)" stroke-width="5"/>
-        <path d="M48 26 H572 A22 22 0 0 0 594 48 V692 A22 22 0 0 0 572 714 H48 A22 22 0 0 0 26 692 V48 A22 22 0 0 0 48 26 Z" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
-        <rect x="20" y="20" width="12" height="12" transform="rotate(45 26 26)" fill="url(#gold)"/><rect x="588" y="20" width="12" height="12" transform="rotate(45 594 26)" fill="url(#gold)"/><rect x="20" y="708" width="12" height="12" transform="rotate(45 26 714)" fill="url(#gold)"/><rect x="588" y="708" width="12" height="12" transform="rotate(45 594 714)" fill="url(#gold)"/><path d="M264.0 42 H298.0 M322.0 42 H356.0" stroke="url(#gold)" stroke-width="2"/><rect x="303.0" y="35" width="14" height="14" transform="rotate(45 310.0 42)" fill="none" stroke="url(#gold)" stroke-width="2"/><path d="M264.0 698 H298.0 M322.0 698 H356.0" stroke="url(#gold)" stroke-width="2"/><rect x="303.0" y="691" width="14" height="14" transform="rotate(45 310.0 698)" fill="none" stroke="url(#gold)" stroke-width="2"/>
-      </svg>
-      <div id="coverText">
-        <h1>Paris,<br>for Two</h1>
-        <p>A luxury travel plan for two people</p>
-        <p class="who">Group 9 · Tourism English</p>
-        <div id="coverNames"></div>
-      </div>
+    <div id="coverArch"><img src="assets/web/a1-sky.webp" alt=""></div>
+    <svg id="coverFrame" viewBox="0 0 1600 900" aria-hidden="true">
+      <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#a8832f"/><stop offset=".3" stop-color="#ecd39a"/><stop offset=".55" stop-color="#c9a55a"/><stop offset=".8" stop-color="#e8cf95"/><stop offset="1" stop-color="#8f6d26"/></linearGradient></defs>
+      <rect x="14" y="14" width="1572" height="872" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M70 26 H1530 A44 44 0 0 0 1574 70 V830 A44 44 0 0 0 1530 874 H70 A44 44 0 0 0 26 830 V70 A44 44 0 0 0 70 26 Z" fill="none" stroke="url(#gold)" stroke-width="7"/>
+      <path d="M72 40 H1528 A32 32 0 0 0 1560 72 V828 A32 32 0 0 0 1528 860 H72 A32 32 0 0 0 40 828 V72 A32 32 0 0 0 72 40 Z" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+      <rect x="29" y="29" width="14" height="14" transform="rotate(45 36 36)" fill="url(#gold)"/><rect x="22" y="22" width="28" height="28" transform="rotate(45 36 36)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="1557" y="29" width="14" height="14" transform="rotate(45 1564 36)" fill="url(#gold)"/><rect x="1550" y="22" width="28" height="28" transform="rotate(45 1564 36)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="29" y="857" width="14" height="14" transform="rotate(45 36 864)" fill="url(#gold)"/><rect x="22" y="850" width="28" height="28" transform="rotate(45 36 864)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="1557" y="857" width="14" height="14" transform="rotate(45 1564 864)" fill="url(#gold)"/><rect x="1550" y="850" width="28" height="28" transform="rotate(45 1564 864)" fill="none" stroke="url(#gold)" stroke-width="2"/><path d="M680.0 56 H778.0 M822.0 56 H920.0" stroke="url(#gold)" stroke-width="2"/><rect x="790.0" y="46" width="20" height="20" transform="rotate(45 800.0 56)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="796.0" y="52" width="8" height="8" transform="rotate(45 800.0 56)" fill="url(#gold)"/><rect x="667.0" y="53" width="6" height="6" transform="rotate(45 670.0 56)" fill="url(#gold)"/><rect x="927.0" y="53" width="6" height="6" transform="rotate(45 930.0 56)" fill="url(#gold)"/><path d="M680.0 844 H778.0 M822.0 844 H920.0" stroke="url(#gold)" stroke-width="2"/><rect x="790.0" y="834" width="20" height="20" transform="rotate(45 800.0 844)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="796.0" y="840" width="8" height="8" transform="rotate(45 800.0 844)" fill="url(#gold)"/><rect x="667.0" y="841" width="6" height="6" transform="rotate(45 670.0 844)" fill="url(#gold)"/><rect x="927.0" y="841" width="6" height="6" transform="rotate(45 930.0 844)" fill="url(#gold)"/><path d="M56 360.0 V428.0 M56 472.0 V540.0" stroke="url(#gold)" stroke-width="2"/><rect x="46" y="440.0" width="20" height="20" transform="rotate(45 56 450.0)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="52" y="446.0" width="8" height="8" transform="rotate(45 56 450.0)" fill="url(#gold)"/><path d="M1544 360.0 V428.0 M1544 472.0 V540.0" stroke="url(#gold)" stroke-width="2"/><rect x="1534" y="440.0" width="20" height="20" transform="rotate(45 1544 450.0)" fill="none" stroke="url(#gold)" stroke-width="2"/><rect x="1540" y="446.0" width="8" height="8" transform="rotate(45 1544 450.0)" fill="url(#gold)"/>
+    </svg>
+    <div id="coverText">
+      <h1>Paris,<br>for Two</h1>
+      <p>A luxury travel plan for two people</p>
+      <p class="who">Group 9 · Tourism English</p>
+      <div id="coverNames"></div>
     </div>
   </section>
 
@@ -281,6 +320,7 @@
     <div style="width:640px">
       <h2>Everything is booked.<br>Except her.</h2>
       <p>girlfriend.png — 404 not found</p>
+      <div id="thanks">Thank you.<small>Merci beaucoup · Group 9</small></div>
     </div>
     <div id="endImg"><img src="assets/web/her-sunset-eiffel.webp" alt=""><span>not yet available</span></div>
   </section>
@@ -431,7 +471,7 @@ for (const [pk, pg] of Object.entries(PAGES)) if (pg.later && ptOf(pk)){ pageSte
 for (const s of OUTRO){
   STEPS.push(s);
   // 花束後面：每朵玫瑰一頁（點玫瑰才進去）
-  if (s.k === 'bouquet') ROSES.forEach((r, i) => { roseStep[i] = STEPS.length; STEPS.push({...placeStep(r.key, 1), hub:'bq', rose:i}); });
+  if (s.k === 'bouquet') ROSES.forEach((r, i) => { roseStep[i] = STEPS.length; STEPS.push({...placeStep(r.key, r.main ? 0 : 1), hub:'bq', rose:i}); });
 }
 const N = STEPS.length - 1;
 // 給 make_pdf.py：總頁數，和要印的頁（花束後面重複的餐廳頁不印）
@@ -658,14 +698,14 @@ STEPS.forEach((s, i) => {
   let html = '', cls = 'cap', style = '';
   if (s.sub){ cls += ' sub'; html = `<span>${s.sub}</span>`; }
   else if (s.k === 'map' && s.day){ const d = DAYS[s.day - 1]; cls += ' card day'; style = `--c:${d.c}`; html = dayCard(d); }
-  else if (s.card){ cls += ' card' + (s.mini ? ' mini' : ''); html = s.card; style = s.cardStyle || ''; }
+  else if (s.card){ cls += ' card' + (s.mini ? ' mini' : '') + (s.wide ? ' wide' : ''); html = s.card; style = s.cardStyle || ''; }
   else if (s.cap){
     const c = s.cap, pin = PINS[s.page], cat = pin ? pin.cat : 'food';
     cls += ' pc cat-' + cat;
     const rows = (c.rows || []).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     html = (cat === 'sight' ? `<img class="ic" src="${ICON(pin.icon)}" alt="">` : '') +
-      `<h2>${c.t}</h2><div class="day">${c.d}</div><p>${c.p}</p>${rows ? `<dl class="info">${rows}</dl>` : ''}` +
-      `<div class="price">${c.$}</div>`;
+      `<h2>${c.t}${c.fr ? `<small>(${c.fr})</small>` : ''}</h2><div class="day">${c.d}</div><p>${c.p}</p>${rows ? `<dl class="info">${rows}</dl>` : ''}` +
+      (c.$ ? `<div class="price">${c.$}</div>` : '');
   }
   if (html){
     $('caps').insertAdjacentHTML('beforeend', `<div class="${cls}" style="${style}" data-step="${i}">${html}</div>`);
@@ -673,7 +713,7 @@ STEPS.forEach((s, i) => {
 });
 document.querySelectorAll('#caps .cap').forEach(el => capEls.push({el, s: +el.dataset.step}));
 
-/* 花束上的玫瑰和名牌都可以點，點了直接進那家餐廳；名牌用細線連到玫瑰 */
+/* 花束上的玫瑰和名牌都可以點，點了直接進那個小驚喜；名牌用細線連到玫瑰 */
 let lines = '';
 ROSES.forEach((r, k) => {
   const go = e => { e.stopPropagation(); goTo(roseStep[k]); };
@@ -685,8 +725,8 @@ ROSES.forEach((r, k) => {
     lines += `<line x1="${r.lx}" y1="${r.ly}" x2="${r.x}" y2="${r.y}" stroke="#1f1b1d" stroke-width="2"/><circle cx="${r.x}" cy="${r.y}" r="6" fill="#1f1b1d"/>`;
   }
   const lbl = document.createElement('div');
-  lbl.className = 'roseLbl' + (r.r ? ' r' : '') + (r.day ? '' : ' later');
-  lbl.innerHTML = `${PAGES[r.key].cap.t}<small>${r.day ? 'Day ' + r.day : 'next time'}</small>`;
+  lbl.className = 'roseLbl' + (r.r ? ' r' : '') + (r.main ? ' main' : '');
+  lbl.innerHTML = `${r.name || PAGES[r.key].cap.t}<small>Day ${r.day} · ${{sweet:'sweet', photo:'photo', gift:'gift'}[r.type]}</small>`;
   Object.assign(lbl.style, {left: r.lx + 'px', top: r.ly + 'px'});
   lbl.addEventListener('click', go);
   $('bqWorld').appendChild(lbl); r.lbl = lbl;
@@ -732,7 +772,7 @@ const shown = new Map();
 function show(el, on){ if (shown.get(el) !== on){ el.classList.toggle('hidden', !on); shown.set(el, on); } }
 const PHONE_SCREEN = (() => { // 手機螢幕在舞台上的位置（b1-phone 原圖 2856x1472，cover 縮放 .6114，左移 73）
   const k = 900 / 1472, [x0, y0, x1, y1] = [1200, 272, 1680, 1080];
-  return {x: -73 + x0*k + 6, y: y0*k + 6, w: (x1 - x0)*k - 12, h: (y1 - y0)*k - 12, r: 26};
+  return {x: -73 + x0*k - 3, y: y0*k - 3, w: (x1 - x0)*k + 6, h: (y1 - y0)*k + 6, r: 8};   // 比螢幕洞大一點，邊緣由手機外框蓋住
 })();
 const FULL = {x:0, y:0, w:1600, h:900, r:0};
 const rectLerp = (a, b, t) => ({x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t), r: lerp(a.r, b.r, t)});
@@ -803,7 +843,7 @@ function render(P){
 function renderAB(A, ka, B, kb, t){
   const op = {};
   const set = (key, v) => op[key] = Math.max(op[key] || 0, v);
-  let mapCam = null, clip = null, lift = 0, phoneOp = 0, bqCam = null, noteCam = NOTE_CLOSE;
+  let mapCam = null, clip = null, lift = 0, phoneOp = 0, bqCam = null, noteCam = NOTE_CLOSE, flip = 1;
 
   /* 臥室三頁：走到窗邊 → 手機升起 → 地圖從螢幕長出來 */
   if (A.k === 'bed0'){ set('bedroom', 1); walk(t, 0); }
@@ -827,6 +867,7 @@ function renderAB(A, ka, B, kb, t){
     phoneOp = clamp(s * 3);
     lift = ease(clamp(s * 2 - 1));
     noteCam = camLerp(NOTE_WIDE, NOTE_CLOSE, ease(clamp(s * 2 - 1)));
+    if (toNote) flip = ease(clamp((t - .62) / .38));   // 鏡頭推近時翻一頁
   } else if (A.k === 'note' && B.k === 'note'){
     set('note', 1);   // 翻頁：只換字
   } else if (hA && hA === hB){
@@ -852,13 +893,18 @@ function renderAB(A, ka, B, kb, t){
   if (op.note > 0){
     $('noteScene').style.opacity = op.note;
     $('noteWorld').style.transform = `translate(${800 - noteCam.cx * noteCam.z}px,${450 - noteCam.cy * noteCam.z}px) scale(${noteCam.z})`;
+    const leaf = $('leaf');
+    leaf.style.display = flip < 1 ? 'block' : 'none';
+    leaf.style.transform = `perspective(2600px) rotateY(${-180 * flip}deg)`;
+    leaf.style.setProperty('--sh', (Math.sin(Math.PI * flip) * .45).toFixed(3));
+    leaf.style.opacity = 1 - clamp((flip - .8) / .2);   // 翻到底時淡掉，露出左頁的字
     // 兩個跨頁：舊的往左滑走，新的從右邊進來
     const sp = s => s && s.k === 'note' ? s.spread : null;
     const sa = sp(A) || sp(B), sb = sp(B) || sp(A);
     for (const n of noteEls){
       const v = lerp(n.spread === sa ? 1 : 0, n.spread === sb ? 1 : 0, sa === sb ? 0 : ease(t));
       const dir = n.spread === sb && sa !== sb ? 1 : -1;
-      n.el.style.opacity = clamp(v * 2 - (sa === sb ? 0 : .5));
+      n.el.style.opacity = clamp(v * 2 - (sa === sb ? 0 : .5)) * (n.right ? 1 : clamp((flip - .8) / .2));
       n.el.style.transform = `translateX(${(1 - v) * 40 * dir}px)`;
       n.el.style.pointerEvents = v > .5 ? 'auto' : 'none';
     }
@@ -967,9 +1013,9 @@ function durFor(a, b){
   if (a.k === 'bed1' || (b.k === 'bed1' && a.k !== 'bed0')) return 2800;
   if (a.k === 'phone') return 3600;
   if (a.k === 'note' && b.k === 'note') return 1400;
-  if (a.k === 'note' || b.k === 'note') return 3400;
+  if (a.k === 'note' || b.k === 'note') return b.k === 'note' ? 4200 : 3400;
   if (a.k === 'map' && b.k === 'map' && a.day !== b.day) return 2600;
-  return a.k === 'place' && b.k === 'place' ? 3400 : (a.k === 'place' || b.k === 'place') ? 2600 : 1900;
+  return a.k === 'place' && b.k === 'place' ? 4800 : (a.k === 'place' || b.k === 'place') ? 3800 : 1900;
 }
 function settle(){
   anim = null;

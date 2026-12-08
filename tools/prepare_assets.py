@@ -132,5 +132,14 @@ for sub, dest in (('photos', 'photos'), ('photos/ref', 'photos-real')):
         portrait(Image.open(p).convert('RGB')).save(OUT / dest / (p.stem + '.webp'), 'WEBP', quality=84, method=4)
         print(dest, p.stem)
 
+# 計畫卡用的小圖：把留白和透明的部分裁掉
+for src, box, name in (('c14-seine-night.webp', (1040, 0, 2400, 1340), 'plan-seine.webp'),
+                       ('c12-fete-musique.webp', (1040, 0, 2400, 1340), 'plan-fete.webp'),
+                       ('a7-roses.webp', (1400, 160, 2120, 1020), 'plan-roses.webp')):
+    img = Image.open(OUT / src)
+    if img.mode == 'RGBA':   # 透明的地方鋪上紙色
+        bg = Image.new('RGBA', img.size, (239, 228, 208, 255)); bg.alpha_composite(img); img = bg
+    resize(img.crop(box).convert('RGB'), 900).save(OUT / name, 'WEBP', quality=84, method=4)
+
 (OUT / 'meta.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
 print(json.dumps(meta.get('phone')))

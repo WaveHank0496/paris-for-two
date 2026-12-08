@@ -6,7 +6,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(MVP, 'data.js'), 'utf8') +
   ';Object.assign(this,{CATS,PINS,SPOTS,PAGES,DAYS,SPEAKER,PARTS,INTRO,OUTRO,ROSES});', ctx);
-const {PINS, SPOTS, PAGES, DAYS, SPEAKER, PARTS, INTRO, OUTRO} = ctx;
+const {PINS, SPOTS, PAGES, DAYS, SPEAKER, PARTS, INTRO, OUTRO, ROSES} = ctx;
 
 const WPM = 110, MOVE = 2.5;   // 每分鐘英文字數；每次換頁的動畫（秒，邊動邊講可以省掉一半）
 const words = t => (t || '').split(/\s+/).filter(Boolean).length;
@@ -31,18 +31,52 @@ for (const d of DAYS){
     const pg = PAGES[pk];
     if (pg.later || flow.some(f => f.key === pk) || extras.some(e => e.key === pk)) continue;
     if (pg.skip) extras.push({key: pk, title: pg.cap.t, say: pg.say, day: d.n});
-    else flow.push({who: SPEAKER.days[d.n], title: pg.cap.t, say: pg.say, key: pk});
+    else flow.push({who: SPEAKER.days[d.n], title: pg.cap.t + (pg.cap.fr ? ` (${pg.cap.fr})` : ''), say: pg.say, key: pk});
   }
 }
 for (const [pk, pg] of Object.entries(PAGES)) if (pg.later) extras.push({key: pk, title: pg.cap.t, say: pg.say});
-OUTRO.forEach(s => flow.push({who: SPEAKER.outro, title: titleOf(s), say: s.id === 'sources' ? '' : s.say}));
+const tTitle = pg => pg.cap.t + (pg.cap.fr ? ` (${pg.cap.fr})` : '');
+OUTRO.forEach(s => {
+  flow.push({who: SPEAKER.outro, title: titleOf(s), say: s.id === 'sources' ? '' : s.say});
+  // 花束：每天一朵（main）會用方向鍵播，其他點了才進去
+  if (s.k === 'bouquet') for (const r of ROSES){
+    const pg = PAGES[r.key], e = {who: SPEAKER.outro, title: `🌹 ${tTitle(pg)}`, say: pg.say, key: r.key};
+    if (r.main) flow.push(e); else extras.push({...e, title: `🌹 Day ${r.day}：${tTitle(pg)}`});
+  }
+});
+
+// 法文怎麼念：講稿裡出現就在那一頁下面標出來（大寫＝重音，法文重音都在最後一個音節）
+const PRON = [
+  ['Carette', 'kah-RET'], ['Bir-Hakeim', 'beer-ah-KEM'], ["Temple de l'Amour", 'TAHM-pluh duh lah-MOOR'], ['Trianon', 'tree-ah-NOHN'],
+  ['Ladurée', 'lah-dew-RAY'], ['Mariage Frères', 'mah-ree-AHZH FRAIR'], ['Mariage', 'mah-ree-AHZH'], ['Berthillon', 'bair-tee-YON'],
+  ['Saint-Louis', 'san loo-EE'], ['Bouquinistes', 'boo-kee-NEEST'], ['Pont des Arts', 'pohn day-ZAR'], ['Buly', 'bew-LEE'],
+  ['Bonaparte', 'boh-nah-PART'], ['Diptyque', 'deep-TEEK'], ['Mont-Blanc', 'mohn BLAHN'], ['Marie Antoinette', 'mah-REE ahn-twah-NET'],
+  ['Pavillon de la Reine', 'pa-vee-YON duh lah REN'], ['Place des Vosges', 'plahs day VOHZH'],
+  ['Trocadéro', 'troh-kah-day-ROH'], ['Jules Verne', 'zhool VERN'], ['Versailles', 'vehr-SIGH'],
+  ['Ore', 'OR（法文的「金」）'], ['Sainte-Chapelle', 'sant shah-PELL'], ['Café de Flore', 'kah-FAY duh FLOR'],
+  ['Flore', 'FLOR'], ['Saint-Germain', 'san zher-MAN'], ['Seine', 'SEN'], ['Alain Ducasse', 'ah-LAN dew-KAHSS'],
+  ['Louvre', 'LOO-vruh'], ['Richelieu', 'ree-shuh-LYUH'], ['Sully', 'sew-LEE'], ['Angelina', 'ahn-zhay-lee-NAH'],
+  ['Rue de Rivoli', 'rew duh ree-voh-LEE'], ['Fête de la Musique', 'FET duh lah mew-ZEEK'],
+  ['Duc des Lombards', 'dewk day lohm-BAR'], ['Métro', 'may-TROH'], ['RER', 'air-uh-air（照法文字母念，或直接 R-E-R）'],
+  ['Marais', 'mah-RAY'], ["d'Orsay", 'dor-SAY'], ['Montmartre', 'mohn-MAR-truh'], ['Chartier', 'shar-TYAY'],
+  ['Bouillon', 'boo-YOHN'], ['Giverny', 'zhee-vehr-NEE'], ['Plénitude', 'play-nee-TEWD'], ['Arnaud Donckele', 'ar-NOH don-KEL'],
+  ['Pont Neuf', 'pohn NUHF'], ['Cheval Blanc', 'shuh-VAL BLAHN'], ['Pierre Hermé', 'pyehr ehr-MAY'],
+  ['Du Pain et des Idées', 'dew PAN ay dayz ee-DAY'], ['Breizh', 'BREZH'], ['Canal Saint-Martin', 'kah-NAHL san mar-TAN'],
+  ['Train Bleu', 'tran BLUH'], ['Lapérouse', 'lah-pay-ROOZ'], ['Baudy', 'boh-DEE'], ['Saxe-Breteuil', 'saks bruh-TUH-y'],
+  ['Notre-Dame', 'noh-truh DAHM'], ['Au revoir', 'oh ruh-VWAR'], ['Merci', 'mehr-SEE'],
+];
+const pronOf = t => { const seen = []; let rest = t || '';
+  for (const [w, r] of PRON) if (rest.includes(w)){ seen.push(`${w} = ${r}`); rest = rest.split(w).join(' '); }
+  return seen.length ? `　發音：${seen.join('；')}
+
+` : ''; };
 
 const fmt = t => { t = Math.round(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const per = {};
 flow.forEach(f => { f.t = secs(f.say) + MOVE; per[f.who] = (per[f.who] || 0) + f.t; });
 const total = Object.values(per).reduce((a, b) => a + b, 0);
 const span = w => { const d = DAYS.filter(x => SPEAKER.days[x.n] === w).map(x => x.n); return d.length ? (d.length > 1 ? `Day ${d[0]}–${d[d.length - 1]}` : `Day ${d[0]}`) : ''; };
-const parts = {}; for (const w of [1, 2, 3, 4]) parts[w] = [w === SPEAKER.intro ? '封面、開場、地圖、交通、筆記本' : '', span(w), w === SPEAKER.outro ? '花束、預算、結尾' : ''].filter(Boolean).join('、');
+const parts = {}; for (const w of [1, 2, 3, 4]) parts[w] = [w === SPEAKER.intro ? '封面、開場、地圖、交通、筆記本' : '', span(w), w === SPEAKER.outro ? '花束（小驚喜）、預算、結尾' : ''].filter(Boolean).join('、');
 
 const who = w => PARTS[w].who || (w === 1 ? '我' : '（認領）');
 let md = `# 講稿：Paris, for Two
@@ -54,6 +88,10 @@ let md = `# 講稿：Paris, for Two
 | Part | 內容 | 頁數 | 時間 | 誰 |
 |---|---|---|---|---|
 ${[1, 2, 3, 4].map(w => `| ${w} | ${parts[w]} | ${flow.filter(f => f.who === w).length} | 約 ${fmt(per[w])} | ${who(w)} |`).join('\n')}
+
+## 名字怎麼念
+
+有名的地方畫面上寫「英文（法文）」，講英文名字就好，例如 The Louvre、Palace of Versailles。比較特別的店和飯店只有法文名字，每頁講稿下面有「發音」，大寫的音節念重一點（法文重音都在最後一個音節）。
 
 ## 簡報怎麼操作
 
@@ -91,13 +129,13 @@ let cur = 0;
 flow.forEach((f, i) => {
   if (f.who !== cur){ cur = f.who; md += `\n## Part ${cur} · ${parts[cur]}（約 ${fmt(per[cur])}）\n\n`; }
   md += `**${i + 1}. ${f.title}**（${Math.round(f.t)} 秒）\n`;
-  md += f.say ? `> ${f.say}\n\n` : `（不用講，停在這頁回答問題）\n\n`;
+  md += f.say ? `> ${f.say}\n\n` + pronOf(f.say) :`（不用講，停在這頁回答問題）\n\n`;
 });
 md += `---
 
 ## 備用頁：老師問到才點
 
-${extras.map(e => `- **${e.title}**：${e.say || ''}`).join('\n')}
+${extras.map(e => `- **${e.title}**：${e.say || ''}` + (pronOf(e.say) ? '\n  ' + pronOf(e.say).trim() : '')).join('\n')}
 `;
 fs.writeFileSync(path.join(MVP, '講稿.md'), md);
 console.log(`pages ${flow.length}, ${fmt(total)}`, Object.entries(per).map(([w, t]) => `Part ${w} ${fmt(t)}`).join(' '));

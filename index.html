@@ -93,8 +93,8 @@
   .place.noimg{background:#e9dcc5}
   .place.noimg > img{display:none}
   /* 沖洗出來的照片：從左下滑進來 */
-  .pola{position:absolute;width:176px;padding:11px 11px 40px;background:#fbf7ef;box-shadow:0 8px 22px rgba(0,0,0,.35);opacity:0}
-  .pola img{width:176px;height:220px;object-fit:cover}
+  .pola{position:absolute;width:224px;padding:13px 13px 48px;background:#fbf7ef;box-shadow:0 8px 22px rgba(0,0,0,.35);opacity:0}
+  .pola img{width:224px;height:280px;object-fit:cover}
   .pola.missing{display:none}
 
   /* 花束 */
@@ -180,16 +180,16 @@
   .card.day .leg{font-size:31px;font-style:italic;color:#5d5350;margin:6px 0 10px 60px}
 
   /* 景點卡片：共用（整個左邊） */
-  .pc{left:0;top:0;bottom:0;width:720px;box-sizing:border-box;padding:126px 56px 40px;background:var(--paper);color:var(--ink)}
-  .pc h2{font-size:80px;line-height:1;margin:0;font-weight:400;font-style:italic}
-  .pc h2 small{display:block;font-size:36px;margin-top:8px;opacity:.7}
-  .pc .day{font-size:36px;margin-top:18px;font-style:italic}
-  .pc p{font-size:41px;line-height:1.28;margin:20px 0 0}
-  .pc .info{margin:24px 0 0;font-size:33px;line-height:1.26}
-  .pc .info div{display:grid;grid-template-columns:160px 1fr;gap:14px;padding:10px 0;border-top:2px solid rgba(128,110,100,.35)}
+  .pc{left:0;top:0;bottom:0;width:720px;box-sizing:border-box;padding:116px 56px 40px;background:var(--paper);color:var(--ink)}
+  .pc h2{font-size:70px;line-height:1;margin:0;font-weight:400;font-style:italic}
+  .pc h2 small{display:block;font-size:31px;margin-top:8px;opacity:.7}
+  .pc .day{font-size:31px;margin-top:16px;font-style:italic}
+  .pc p{font-size:35px;line-height:1.28;margin:18px 0 0}
+  .pc .info{margin:20px 0 0;font-size:29px;line-height:1.26}
+  .pc .info div{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:8px 0;border-top:2px solid rgba(128,110,100,.35)}
   .pc .info dt{font-style:italic;opacity:.72}
   .pc .info dd{margin:0}
-  .pc .price{font-size:38px;margin-top:22px;padding-top:12px;border-top:3px solid currentColor;display:inline-block}
+  .pc .price{font-size:33px;margin-top:20px;padding-top:12px;border-top:3px solid currentColor;display:inline-block}
   .pc .ic{position:absolute;right:26px;top:8px;width:108px}
 
   .cat-stay{background:var(--ink);color:var(--paper);border-radius:0 90px 0 0;padding-top:150px;
@@ -682,7 +682,7 @@ const camOf = s => s.day ? DAY_CAM[s.day] : CAM_OVERVIEW;
 const placeEls = {}, polaEls = {}, capEls = [];
 // 四張照片最後停的位置：畫的、真的、畫的、真的
 const POLA = [['photos', 1], ['photos-real', 3], ['photos', 2], ['photos-real', 1]];
-const POLA_AT = [{x:765, y:636, r:-7}, {x:950, y:664, r:3}, {x:1135, y:640, r:-3}, {x:1320, y:662, r:5}];
+const POLA_AT = [{x:752, y:540, r:-7}, {x:948, y:568, r:3}, {x:1144, y:546, r:-3}, {x:1336, y:566, r:5}];
 const dayCard = d => {
   let html = `<h2>Day ${d.n}</h2><div class="date">${d.date} · ${d.title}</div><ol>`;
   const seen = [];

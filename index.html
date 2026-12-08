@@ -136,6 +136,7 @@
   .card.day li i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;font:700 28px/46px Georgia,serif;text-align:center;font-style:normal}
   .card.day li.food i{background:var(--rouge-d)}
   .card.day li em{font-size:30px;opacity:.75;margin-left:auto;padding-left:10px;white-space:nowrap}
+  .card.day li.dim{opacity:.5}
   .card.day .leg{font-size:31px;font-style:italic;color:#5d5350;margin:6px 0 10px 60px}
 
   /* 景點卡片：共用（整個左邊） */
@@ -180,6 +181,14 @@
   .cat-food h2{color:var(--rouge-d)}
   .cat-food .info div{text-align:left}
 
+  #cover{background:#efe4d0;padding:0}
+  #cover > img{position:absolute;right:-260px;top:0;height:900px}
+  #coverText{position:absolute;left:110px;top:120px;width:640px}
+  #cover h1{font-size:150px;line-height:.92;margin:0;font-weight:400;font-style:italic}
+  #cover p{font-size:40px;margin:40px 0 0;line-height:1.3}
+  #cover p.who{margin-top:14px;font-size:34px;font-style:italic}
+  #coverNames{margin-top:34px;padding-top:22px;border-top:3px solid var(--rouge-d);font-size:34px;line-height:1.5}
+  #cover small{display:block;margin-top:26px;font-size:26px;opacity:.7}
   #budget,#team,#end,#sources{padding:70px 90px}
   #budget h2,#team h2,#end h2,#sources h2{font-size:80px;font-weight:400;font-style:italic;margin:0;line-height:1.05}
   .bars{margin-top:30px;width:1180px}
@@ -235,21 +244,27 @@
   </section>
   <div id="places"></div>
 
+  <section class="slide hidden" id="cover">
+    <img src="assets/web/b2-bouquet.webp" alt="">
+    <div id="coverText">
+      <h1>Paris,<br>for Two</h1>
+      <p>A luxury travel plan for two people</p>
+      <p class="who">Group 9 · Tourism English</p>
+      <div id="coverNames"></div>
+      <small>(the second person is still loading)</small>
+    </div>
+  </section>
+
   <section class="slide hidden" id="budget">
     <h2>What it costs</h2>
     <div class="bars" id="bars"></div>
-    <div class="total"><span>Total for two, 7 days</span><b id="totalTxt"></b></div>
+    <div class="total"><span>Total for two, 5 days</span><b id="totalTxt"></b></div>
     <div class="note" id="budgetNote"></div>
   </section>
 
   <section class="slide hidden" id="team">
     <h2>Who did what</h2>
-    <div class="team">
-      <div><b>Member 1</b>The idea and the opening: the morning in Paris, the map, getting around, the notebook</div>
-      <div><b>Member 2</b>Our two hotels, Days 1–2: the Marais, jazz, the Louvre and Orsay</div>
-      <div><b>Member 3</b>Days 3–5: Sainte-Chapelle, the river, Versailles, Montmartre and the tower</div>
-      <div><b>Member 4</b>Days 6–7, the twelve restaurants, the budget and the ending</div>
-    </div>
+    <div class="team" id="teamList"></div>
   </section>
 
   <section class="slide hidden" id="end">
@@ -490,12 +505,16 @@ const noteEls = [];
 (function buildNotebook(){
   const W = $('noteWorld');
   const blocks = [...DAYS.map(d => ({d, lines: d.plan})), {later: 1, lines: LATER_PLAN}];
-  // 一頁兩個區塊：第 1 跨頁 = Day 1–4，第 2 跨頁 = Day 5–7 + 下次再來
+  // 一頁三個區塊：左頁 Day 1–3，右頁 Day 4–5 + 下次再來（超過 6 個就翻到下一個跨頁）
+  // 依行數往下排：一行約 28 個字
+  const yAt = {};
   blocks.forEach((b, i) => {
-    const spread = i < 4 ? 1 : 2, k = i % 4, right = k >= 2, top = k % 2;
+    const spread = Math.floor(i / 6) + 1, k = i % 6, right = k >= 3, page = spread * 2 + right;
     const el = document.createElement('div');
     el.className = 'nday' + (b.later ? ' later' : '');
-    el.style.left = (right ? 838 : 476) + 'px'; el.style.top = (top ? 462 : 206) + 'px';
+    const y = yAt[page] || 200;
+    yAt[page] = y + 52 + b.lines.reduce((n, l) => n + Math.ceil(l.length / 28), 0) * 24;
+    el.style.left = (right ? 838 : 476) + 'px'; el.style.top = y + 'px';
     const d = b.d;
     el.innerHTML = (d ? `<b style="--c:${d.c}"><i></i>Day ${d.n} · ${d.date.replace(/^(\w{3})\w*/, '$1')}</b>` : `<b>Another time</b>`) +
       `<ul>${b.lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
@@ -504,7 +523,7 @@ const noteEls = [];
     noteEls.push({el, spread, right});
   });
   // 頁籤也可以點
-  [268, 330, 393, 455, 518, 580, 645].forEach((y, i) => {
+  [268, 330, 393, 455, 518, 580, 645].slice(0, DAYS.length).forEach((y, i) => {
     const t = document.createElement('div'); t.className = 'ntab'; t.style.top = (y - 24) + 'px';
     t.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[i + 1]); });
     W.appendChild(t);
@@ -603,7 +622,8 @@ const dayCard = d => {
     if (j > 0) html += `<div class="leg">${d.legs[j - 1][1]}</div>`;
     const again = seen.includes(k); if (!again) seen.push(k);
     const pk = pageOf(k), food = pk && PAGES[pk].rose != null;
-    html += `<li class="${food ? 'food' : ''}"><i>${again ? '↩' : seen.length}</i>${ptOf(k).name}${time ? `<em>${time}</em>` : ''}</li>`;
+    const open = pk && pageStep[pk] != null && !STEPS[pageStep[pk]].extra && STEPS[pageStep[pk]].day === d.n && !again;
+    html += `<li class="${food ? 'food' : ''}${open ? '' : ' dim'}"><i>${again ? '↩' : seen.length}</i>${ptOf(k).name}${time ? `<em>${time}</em>` : ''}</li>`;
   });
   return html + '</ol>';
 };
@@ -626,8 +646,7 @@ STEPS.forEach((s, i) => {
     $('places').appendChild(el); placeEls[i] = el;
   }
   let html = '', cls = 'cap', style = '';
-  if (i === 0){ cls += '" id="title'; html = `<h1>Paris,<br>for Two</h1><p>A luxury travel plan<br>Group 9 · Tourism English</p><small>(the second person is still loading)</small>`; }
-  else if (s.sub){ cls += ' sub'; html = `<span>${s.sub}</span>`; }
+  if (s.sub){ cls += ' sub'; html = `<span>${s.sub}</span>`; }
   else if (s.k === 'map' && s.day){ const d = DAYS[s.day - 1]; cls += ' card day'; style = `--c:${d.c}`; html = dayCard(d); }
   else if (s.card){ cls += ' card' + (s.mini ? ' mini' : ''); html = s.card; style = s.cardStyle || ''; }
   else if (s.cap){
@@ -677,11 +696,15 @@ $('bars').innerHTML = BUDGET.map(([n, v]) =>
 $('totalTxt').textContent = `€${total.toLocaleString('en')} ≈ NT$${(total * 36 / 1e6).toFixed(2)} million`;
 $('budgetNote').textContent = BUDGET_NOTE;
 $('srcList').innerHTML = SOURCES.map(s => `<div>${s}</div>`).join('');
+$('coverNames').innerHTML = Object.values(MEMBERS).join(' · ');
+$('teamList').innerHTML = Object.entries(TEAM).map(([n, t]) => `<div><b>${MEMBERS[n]}</b>${t}</div>`).join('');
 
 /* ---------- 底部導覽列：滑鼠移到最下面才出現，點了直接跳過去 ---------- */
 const NAV = STEPS.map((s, i) => s.nav ? {i, name: s.nav, c: s.navC} : null).filter(Boolean);
 $('nav').innerHTML = NAV.map(n => `<button data-i="${n.i}">${n.c ? `<i style="--c:${n.c}"></i>` : ''}${n.name}</button>`).join('');
-$('nav').querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); goTo(+b.dataset.i); }));
+$('nav').insertAdjacentHTML('beforeend', '<button id="notesBtn">Notes</button>');
+$('nav').querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); goTo(+b.dataset.i); }));
+$('notesBtn').addEventListener('click', e => { e.stopPropagation(); openNotes(); });
 $('nav').addEventListener('click', e => e.stopPropagation());
 $('stage').addEventListener('mousemove', e => {
   const r = $('stage').getBoundingClientRect();
@@ -810,6 +833,7 @@ function renderAB(A, ka, B, kb, t){
     if (ca) set(ca, 1 - ease(t));
     if (cb) set(cb, ease(t));
     if (ca === 'map') mapCam = camOf(A); else if (cb === 'map') mapCam = camOf(B);
+    if (B.k === 'bed0'){ set('bedroom', ease(t)); walk(0, 0); }   // 封面 → 臥室
   }
 
   /* 套用 */
@@ -894,7 +918,7 @@ function renderAB(A, ka, B, kb, t){
     ROSES.forEach(r => r.lbl.style.opacity = lo);
     $('bqLines').style.opacity = lo;
   }
-  for (const id of ['budget', 'team', 'end', 'sources']){
+  for (const id of ['cover', 'budget', 'team', 'end', 'sources']){
     const v = op['s-' + id] || 0;
     show($(id), v > 0);
     if (v > 0) $(id).style.opacity = v;
@@ -928,6 +952,7 @@ const stepOf = k => typeof k === 'number' ? STEPS[k] : HUB[k];
 // 從哪裡進來，返回就回哪裡：從某天地圖進來回那天，從花束進來回花束
 const backHub = s => { const o = origin != null ? stepOf(origin) : null; return o && o.k === 'bouquet' ? 'bq' : o && o.k === 'map' ? 'map' : hubOf(s); };
 function durFor(a, b){
+  if (a.k === 'slide' && b.k === 'bed0') return 1800;
   if (a.k === 'bed0' || b.k === 'bed0') return 5200;
   if (a.k === 'bed1' || (b.k === 'bed1' && a.k !== 'bed0')) return 2800;
   if (a.k === 'phone') return 3600;
@@ -941,7 +966,8 @@ function settle(){
   if (typeof at === 'number'){ P = at; render(P); }
   else renderAB(HUB[at], at, HUB[at], at, 0);
 }
-function goTo(dest){
+function goTo(dest){ goStep(dest); updateNotes(); }
+function goStep(dest){
   if (typeof dest === 'number'){ if (dest < 0 || dest == null || isNaN(dest)) return; dest = Math.min(N, dest); }
   cancelAnimationFrame(frame);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -967,7 +993,7 @@ function goTo(dest){
   const from = cur;
   at = dest;
   const A = stepOf(from), B = stepOf(dest);
-  if (reduce || from === dest || isBed(A) || isBed(B)){ settle(); return; }
+  if (reduce || from === dest || (isBed(A) && A.k !== 'bed0') || (isBed(B) && !(B.k === 'bed0' && A.k === 'slide'))){ settle(); return; }
   const start = performance.now(), total = durFor(A, B);
   anim = {a: from, b: dest, t: 0};
   (function tick(now){
@@ -995,14 +1021,67 @@ function goBack(){
   origin = null;
   goTo(hub);
 }
-addEventListener('keydown', e => {
+function onKey(e){
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)){ e.preventDefault(); forward(); }
   if (['ArrowLeft', 'PageUp'].includes(e.key)){ e.preventDefault(); backward(); }
   if (e.key === 'Home') goTo(0);
   if (e.key === 'End') goTo(N);
   if (e.key === 'Escape') goBack();
-  if (/^[1-7]$/.test(e.key)) goTo(dayStep[+e.key]);   // 數字鍵 1–7：直接跳到那天的地圖
-});
+  if (/^[1-9]$/.test(e.key) && dayStep[+e.key] != null) goTo(dayStep[+e.key]);   // 數字鍵：直接跳到那天的地圖
+  if (e.key === 'n' || e.key === 'N') openNotes();
+}
+addEventListener('keydown', onKey);
+
+/* ---------- 講稿模式：按 N（或導覽列的 Notes）開另一個視窗，顯示這一頁誰講、講什麼、下一頁是什麼 ---------- */
+const MAIN = STEPS.map((s, i) => i).filter(i => !STEPS[i].extra);
+const whoOf = i => i < dayStep[1] ? SPEAKER.intro : STEPS[i].day ? SPEAKER.days[STEPS[i].day] : SPEAKER.outro;
+function titleOf(s){
+  if (s.k === 'bed0') return 'The bedroom';
+  if (s.k === 'bed1') return 'The window';
+  if (s.k === 'phone') return 'The phone';
+  if (s.k === 'map') return s.day ? `Day ${s.day} map` : (s.card.match(/<h2>(.*?)<\/h2>/) || [, 'Map'])[1];
+  if (s.k === 'note') return `Notebook, pages ${s.spread * 2 - 1}–${s.spread * 2}`;
+  if (s.k === 'place') return s.cap.t;
+  if (s.k === 'bouquet') return 'Twelve roses';
+  return {cover: 'Cover', budget: 'What it costs', team: 'Who did what', end: 'Ending', sources: 'Sources'}[s.id];
+}
+let notesWin = null, notesT0 = 0;
+function openNotes(){
+  notesWin = window.open('', 'paris-notes', 'width=900,height=640');
+  if (!notesWin) return;
+  const d = notesWin.document;
+  d.title = 'Notes · Paris, for Two';
+  d.body.innerHTML = `<style>
+    body{margin:0;padding:28px 36px;background:#1f1b1d;color:#f4ecdf;font-family:Georgia,"Microsoft JhengHei",serif}
+    #top{display:flex;justify-content:space-between;font-size:22px;opacity:.75}
+    #who{display:inline-block;margin-top:18px;padding:4px 14px;border-radius:6px;background:#c4313b;font-size:22px}
+    #ttl{font-size:40px;font-style:italic;margin:14px 0 10px}
+    #say{font-size:34px;line-height:1.4}
+    #say.extra{color:#d8b7a4}
+    #next{margin-top:30px;padding-top:16px;border-top:1px solid rgba(244,236,223,.3);font-size:22px;opacity:.75}
+    #help{position:fixed;bottom:14px;left:36px;font-size:16px;opacity:.5}
+  </style><div id="top"><span id="pos"></span><span id="clock"></span></div><div id="who"></div><div id="ttl"></div><div id="say"></div><div id="next"></div>
+  <div id="help">→ next · ← back · Esc back to the map · 1–7 day maps · this window also controls the slides</div>`;
+  d.addEventListener('keydown', onKey);
+  notesT0 = notesT0 || Date.now();
+  updateNotes();
+}
+function updateNotes(){
+  if (!notesWin || notesWin.closed) return;
+  const d = notesWin.document, cur = typeof at === 'number' ? at : resume, s = STEPS[cur];
+  const m = MAIN.indexOf(cur), nx = nextMain(cur);
+  d.getElementById('pos').textContent = (typeof at === 'number' ? '' : '(back on the map) ') + (m >= 0 ? `Page ${m + 1} / ${MAIN.length}` : 'Extra page (only if asked)');
+  d.getElementById('who').textContent = MEMBERS[whoOf(cur)];
+  d.getElementById('ttl').textContent = titleOf(s);
+  d.getElementById('say').textContent = s.say || '';
+  d.getElementById('say').className = s.extra ? 'extra' : '';
+  d.getElementById('next').textContent = nx !== cur ? `Next: ${titleOf(STEPS[nx])} (${MEMBERS[whoOf(nx)]})` : 'Last page';
+}
+setInterval(() => {
+  if (!notesWin || notesWin.closed) return;
+  const t = Math.floor((Date.now() - notesT0) / 1000);
+  notesWin.document.getElementById('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+}, 1000);
 $('stage').addEventListener('click', forward);
 $('backBtn').addEventListener('click', e => { e.stopPropagation(); goBack(); });
 

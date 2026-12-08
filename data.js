@@ -19,16 +19,16 @@ const CATS = {
 const PINS = {
   pavillon:  {x:1770, y:600, icon:'L10-pavillon',        cat:'stay',    name:'Pavillon de la Reine'},
   shangri:   {x:590,  y:640, icon:'L11-shangri-la',      cat:'stay',    name:'Shangri-La'},
-  marais:    {x:1650, y:520, icon:'L18-cafe',            cat:'market',  name:'Le Marais'},
+  marais:    {x:1650, y:520, icon:'L18-cafe',            cat:'market',  name:'Le Marais', later:1},
   louvre:    {x:1270, y:530, icon:'L02-louvre',          cat:'museum',  name:'The Louvre'},
   chapelle:  {x:1455, y:690, icon:'L04-sainte-chapelle', cat:'sight',   name:'Sainte-Chapelle'},
-  leftbank:  {x:1560, y:800, icon:'L03-notre-dame',      cat:'sight',   name:'The Left Bank'},
+  leftbank:  {x:1560, y:800, icon:'L03-notre-dame',      cat:'sight',   name:'The Left Bank', later:1},
   cruise:    {x:990,  y:575, icon:'T06-boat',            cat:'cruise',  name:'Dinner cruise'},
   giverny:   {x:130,  y:760, icon:'L16-giverny',         cat:'daytrip', name:'Giverny', later:1},
   market:    {x:840,  y:900, icon:'L13-market',          cat:'market',  name:'Saxe-Breteuil & Rodin', later:1},
-  orsay:     {x:1140, y:680, icon:'L06-orsay',           cat:'museum',  name:"Musée d'Orsay"},
-  montmartre:{x:1250, y:200, icon:'L05-sacre-coeur',     cat:'sight',   name:'Montmartre'},
-  canal:     {x:1780, y:330, icon:'L17-canal',           cat:'sight',   name:'Canal Saint-Martin'},
+  orsay:     {x:1140, y:680, icon:'L06-orsay',           cat:'museum',  name:"Musée d'Orsay", later:1},
+  montmartre:{x:1250, y:200, icon:'L05-sacre-coeur',     cat:'sight',   name:'Montmartre', later:1},
+  canal:     {x:1780, y:330, icon:'L17-canal',           cat:'sight',   name:'Canal Saint-Martin', later:1},
   jazz:      {x:1430, y:590, icon:'L12-jazz',            cat:'jazz',    name:'Duc des Lombards'},
   versailles:{x:200,  y:1190,icon:'L15-versailles',      cat:'daytrip', name:'Versailles'},
   eiffel:    {x:720,  y:780, icon:'L01-eiffel',          cat:'sight',   name:'Eiffel Tower'},
@@ -54,178 +54,183 @@ const SPOTS = {
 
 /* ---------- 每一站的介紹頁 ----------
    cap：t 標題、d 日期、p 介紹、rows 資訊列、$ 價錢；rose：花束上第幾朵（餐廳才有）
-   skip：方向鍵跳過這一頁（只有點了才進去），想縮短報告時間就加上 skip:1 */
+   say：講稿（講稿模式和講稿.md 都從這裡來）
+   later:1：這次沒排進行程，點圖釘或玫瑰才進去（下次再來）。skip:1：方向鍵跳過這一頁 */
 const PAGES = {
-  pavillon:  {img:'h1-pavillon', cap:{t:'Pavillon de la Reine', d:'Nights 1–3 · Place des Vosges',
+  pavillon:  {say:"Our second hotel is named after Queen Anne of Austria. It's a 17th-century house on Place des Vosges, and you walk in through stone arcades into a quiet courtyard. Every one of its 56 rooms is different, from about €600 a night.", img:'h1-pavillon', cap:{t:'Pavillon de la Reine', d:'Nights 3–4 · Place des Vosges',
      p:'Named after Queen Anne of Austria. A 17th-century house on Place des Vosges, hidden behind stone arcades.',
      rows:[['Métro', 'Saint-Paul · Chemin Vert'], ['Rooms', '56, every one different']], $:'Deluxe room from €600 a night'}},
-  breizh:    {img:'r6-breizh-cafe', rose:5, cap:{t:'Breizh Café', d:'Day 1 · lunch · Le Marais',
+  breizh:    {later:1, say:"Breizh Café: buckwheat galettes and Breton cider. Mains are €7 to €15.", img:'r6-breizh-cafe', rose:5, cap:{t:'Breizh Café', d:'Another time · Le Marais',
      p:'Buckwheat galettes with ham, cheese and egg, and Breton cider. Their first Paris café, opened in 2006.', $:'Mains €7–15'}},
-  marais:    {img:'c9-marais-cafe', cap:{t:'Le Marais', d:'Day 1 · afternoon',
+  marais:    {later:1, say:"The Marais: old streets and stone arcades. It's free to wander.", img:'c9-marais-cafe', cap:{t:'Le Marais', d:'Another time',
      p:'A slow walk under the arcades and through the old streets, then a nap before the music.',
      rows:[['Métro', 'Saint-Paul'], ['Walk', 'Rue des Rosiers · Place des Vosges']], $:'Free to wander'}},
-  jazz:      {img:'c11-jazz', cap:{t:'Duc des Lombards', d:'Day 1 · 10 p.m.',
-     p:'Open since 1984, with more than 300 concerts a year. Our first night of real Paris jazz.',
+  jazz:      {say:"Our last night ends with real Paris jazz. Duc des Lombards opened in 1984 and has more than 300 concerts a year. The late set starts at 10. Tickets are €29 to €41.", img:'c11-jazz', cap:{t:'Duc des Lombards', d:'Day 4 · 10 p.m.',
+     p:'Open since 1984, with more than 300 concerts a year. Our last night ends with real Paris jazz.',
      rows:[['Sets', '7:30 and 10 p.m., Mon – Sat'], ['Late', 'Free jam after midnight, Fri & Sat']], $:'€29–41 per person'}},
 
-  louvre:    {img:'c2-louvre', zoom:1.07, cap:{t:'The Louvre', d:'Day 2 · 9 a.m.',
+  louvre:    {say:"The Louvre was a royal palace until 1682, and it became a museum in 1793. We go in at 9, because the crowds arrive around 11. The museum says the Sully and Richelieu wings are quieter. A ticket is €32.", img:'c2-louvre', zoom:1.07, cap:{t:'The Louvre', d:'Day 4 · 9 a.m.',
      p:'A royal palace until 1682, a museum since 1793. We go in at 9, before the crowds arrive around 11.',
      rows:[['Open', '9 a.m. – 6 p.m. · closed Tuesdays'], ['Quiet', 'The Sully and Richelieu wings']], $:'€32 per person'}},
-  angelina:  {img:'r2-angelina', rose:1, cap:{t:'Angelina', d:'Day 2 · lunch · Rue de Rivoli',
+  angelina:  {say:"Lunch is at Angelina, open since 1903. The hot chocolate is thick enough to eat with a spoon, and the Mont-Blanc is made of chestnut. About €80 for two.", img:'r2-angelina', rose:1, cap:{t:'Angelina', d:'Day 4 · lunch · Rue de Rivoli',
      p:'Since 1903. The hot chocolate is thick enough to eat with a spoon, and the Mont-Blanc is all chestnut.', $:'≈ €80 for two'}},
-  orsay:     {img:'c6-orsay', cap:{t:"Musée d'Orsay", d:'Day 2 · afternoon',
+  orsay:     {later:1, say:"Orsay was a train station built for the 1900 World Fair. You can look out through the giant clock. €16 a ticket.", img:'c6-orsay', cap:{t:"Musée d'Orsay", d:'Another time',
      p:'A railway station built for the 1900 World Fair, a museum since 1986. Look out through the giant clock.',
      rows:[['Open', 'Until 9:45 p.m. on Thursdays'], ['Métro', 'Solférino · RER C']], $:'€16 per person online'}},
-  plenitude: {img:'r9-plenitude', rose:8, cap:{t:'Plénitude', d:'Day 2 · dinner · Cheval Blanc',
+  plenitude: {later:1, say:"Dinner is Plénitude, three Michelin stars, facing the Seine and the Pont Neuf. Chef Arnaud Donckele is famous for his sauces. It's our most expensive meal: €475 per person.", img:'r9-plenitude', rose:8, cap:{t:'Plénitude', d:'Another time · Cheval Blanc',
      p:'Three Michelin stars, facing the Seine and the Pont Neuf. Chef Arnaud Donckele is famous for his sauces.',
      rows:[['Open', 'Tue – Sat, from 7:30 p.m.']], $:'Tasting menus €475–495 per person'}},
 
-  chapelle:  {img:'c3-sainte-chapelle', zoom:1.09, cap:{t:'Sainte-Chapelle', d:'Day 3 · 9 a.m.',
+  chapelle:  {say:"King Louis IX built this chapel for the Crown of Thorns, and it was finished in 1248. The windows show more than 1,100 scenes in glass. Book a time online: the security line is the real wait. A ticket is €22.", img:'c3-sainte-chapelle', zoom:1.09, cap:{t:'Sainte-Chapelle', d:'Day 3 · 11 a.m.',
      p:'Built by Louis IX for the Crown of Thorns and finished in 1248. More than 1,100 scenes in glass.',
      rows:[['Open', '9 a.m. – 7 p.m. in summer'], ['Next door', 'The flower market, since 1808']], $:'€22 per person'}},
-  leftbank:  {img:'c8-seine', cap:{t:'The Left Bank', d:'Day 3 · late morning',
+  leftbank:  {later:1, say:"The green book boxes along the river, and Shakespeare and Company, open since 1951.", img:'c8-seine', cap:{t:'The Left Bank', d:'Another time',
      p:'The green book boxes along the river, and Shakespeare and Company, open since 1951.',
      rows:[['Bookshop', '10 a.m. – 8 p.m.'], ['Heritage', 'The book boxes, since 2019']], $:'Free'}},
-  flore:     {img:'r3-cafe-de-flore', rose:2, cap:{t:'Café de Flore', d:'Day 3 · lunch · Saint-Germain',
+  flore:     {say:"Lunch is at Café de Flore. Sartre and Simone de Beauvoir used the first floor as their office. We order a coffee and watch Paris walk by. About €40 for two.", img:'r3-cafe-de-flore', rose:2, cap:{t:'Café de Flore', d:'Day 3 · lunch · Saint-Germain',
      p:'Sartre and de Beauvoir used the first floor as their office. Order a coffee and watch Paris walk by.', $:'≈ €40 for two'}},
-  herme:     {img:'r4-pierre-herme', rose:3, cap:{t:'Pierre Hermé', d:'Day 3 · Rue Bonaparte',
+  herme:     {later:1, say:"Pierre Hermé is called the Picasso of pastry. Try the Ispahan: rose, lychee and raspberry.", img:'r4-pierre-herme', rose:3, cap:{t:'Pierre Hermé', d:'Another time',
      p:'"The Picasso of pastry." His first Paris shop, opened in 2001. Try the Ispahan: rose, lychee, raspberry.', $:'≈ €40 a box'}},
-  cruise:    {img:'c14-seine-night', cap:{t:'Dinner on the Seine', d:'Day 3 · 7 p.m.',
+  cruise:    {say:"Dinner is on Alain Ducasse's electric boat, so it's very quiet. We board near the Eiffel Tower at 7 and spend two hours on the river, and the tower sparkles as we pass. Four courses cost €175 per person.", img:'c14-seine-night', cap:{t:'Dinner on the Seine', d:'Day 3 · 7 p.m.',
      p:'Alain Ducasse on a silent electric boat. Two hours on the river, past the tower while it sparkles.',
      rows:[['Boarding', 'Port Debilly, by the tower'], ['Getting there', 'Taxi, about 20 min']], $:'4 courses €175 per person'}},
 
-  shangri:   {img:'h2-shangri-la', cap:{t:'Shangri-La', d:'Nights 4–6 · facing the tower',
+  shangri:   {say:"Our first hotel was built for Prince Roland Bonaparte, Napoleon's grand-nephew. Our balcony looks straight at the Eiffel Tower, and after dark the tower sparkles for five minutes every hour. It's our biggest cost: about €3,430 a night.", img:'h2-shangri-la', cap:{t:'Shangri-La', d:'Nights 1–2 · facing the tower',
      p:"Built for Prince Roland Bonaparte, Napoleon's grand-nephew. Our balcony looks straight at the Eiffel Tower.",
      rows:[['Métro', 'Iéna, line 9'], ['At night', 'The tower sparkles every hour']], $:'Eiffel View Room ≈ €3,430 a night'}},
-  versailles:{img:'c4-versailles', cap:{t:'Versailles', d:'Day 4 · Saturday',
+  versailles:{say:"Louis XIV moved here in 1682. We see the palace and the gardens by day. On summer Saturdays there are the Night Fountains, from 8:30 to 11 p.m., with music and fireworks at the end. The night show is about €35.", img:'c4-versailles', cap:{t:'Versailles', d:'Day 2 · Saturday',
      p:'Louis XIV moved here in 1682. The palace by day, and fountains and fireworks after dark.',
      rows:[['Getting there', 'RER C, about 1 hour'], ['Night', 'Fountains 8:30 – 11:05 p.m.'], ['Home', 'A car, not the last train']], $:'Passport €37 · fountains ≈ €35'}},
-  ore:       {img:'r11-ore', rose:10, cap:{t:'Ore', d:'Day 4 · lunch · inside Versailles',
+  ore:       {say:"Lunch is Ore, Alain Ducasse's restaurant inside the palace. It looks onto the Royal Courtyard, and the €100 lunch ticket includes entry to the château.", img:'r11-ore', rose:10, cap:{t:'Ore', d:'Day 2 · lunch · inside Versailles',
      p:'Ducasse inside the palace, looking onto the Royal Courtyard. The lunch ticket includes entry to the château.',
      rows:[['Open', 'Tue – Sun, lunch 12 – 2:45']], $:'Lunch + palace €100 per person'}},
 
-  montmartre:{img:'c7-montmartre', cap:{t:'Montmartre', d:'Day 5 · before 10:30',
+  montmartre:{later:1, say:"Sacré-Cœur took 44 years to build. The church is free; the dome is €8 and about 300 steps.", img:'c7-montmartre', cap:{t:'Montmartre', d:'Another time',
      p:'Sacré-Cœur took 44 years to build, from 1875 to 1919. Its white stone gets whiter in the rain.',
      rows:[['Basilica', 'Free · 6:30 a.m. – 10:30 p.m.'], ['Dome', '€8 · about 300 steps, no lift']], $:'Free'}},
-  eiffel:    {img:'c1-eiffel', cap:{t:'Eiffel Tower', d:'Day 5 · sunset at Trocadéro',
+  eiffel:    {say:"Trocadéro is a five-minute walk from our hotel. It was built with a gap in the middle, just for this view of the tower. We come at sunset and wait for the lights: after dark, the tower sparkles for five minutes every hour.", img:'c1-eiffel', cap:{t:'Eiffel Tower', d:'Day 1 · sunset at Trocadéro',
      p:'Trocadéro was built with a gap in the middle, just for this view of the tower.',
      rows:[['Sparkle', '5 minutes every hour after dark'], ['Summit', '€36.70 by lift']], $:'The view is free'}},
-  julesverne:{img:'r1-jules-verne', rose:0, cap:{t:'Le Jules Verne', d:'Day 5 · dinner · Eiffel Tower',
+  julesverne:{say:"Then we walk across the river to dinner inside the tower. Le Jules Verne is 125 meters up, with a private lift in the south pillar. Two Michelin stars, and seven courses for €345 per person.", img:'r1-jules-verne', rose:0, cap:{t:'Le Jules Verne', d:'Day 1 · dinner · Eiffel Tower',
      p:'On the second floor of the tower, 125 m up, with a private lift in the south pillar.',
      rows:[['Stars', 'Two Michelin stars'], ['Chef', 'Frédéric Anton']], $:'5 courses €305 · 7 courses €345'}},
 
-  dupain:    {img:'r5-du-pain', rose:4, cap:{t:'Du Pain et des Idées', d:'Day 6 · breakfast',
+  dupain:    {later:1, say:"A bakery since 1875, with a painted-glass ceiling. It's only open Monday to Friday.", img:'r5-du-pain', rose:4, cap:{t:'Du Pain et des Idées', d:'Another time',
      p:'A bakery since 1875, with a painted-glass ceiling. Order the Pain des Amis.',
      rows:[['Open', 'Mon – Fri, 7 a.m. – 7:30 p.m.']], $:'≈ €15'}},
-  canal:     {img:'c13-canal', cap:{t:'Canal Saint-Martin', d:'Day 6 · morning',
+  canal:     {later:1, say:"Napoleon ordered this canal, and it was paid for with a tax on wine. Amélie skips stones here.", img:'c13-canal', cap:{t:'Canal Saint-Martin', d:'Another time',
      p:"Dug on Napoleon's orders and paid for with a tax on wine. Nine locks and green iron bridges.",
      rows:[['Métro', 'République · Jacques Bonsergent'], ['On film', 'Amélie skips stones here']], $:'Free'}},
-  fete:      {img:'c12-fete-musique', cap:{t:'Fête de la Musique', d:'Day 6 · 21 June',
+  fete:      {say:"It's the 21st of June. Since 1982, on this day, anyone can play music in the street, for free. Today more than 120 countries do it. We just walk and listen.", img:'c12-fete-musique', cap:{t:'Fête de la Musique', d:'Day 4 · 21 June',
      p:'Since 1982, every 21 June, anyone can play music in the street. Today more than 120 countries do it.',
      rows:[['When', 'All day and late into the night'], ['Métro', 'Some lines run all night']], $:'Free'}},
-  chartier:  {img:'r12-chartier', rose:11, cap:{t:'Bouillon Chartier', d:'Day 6 · dinner',
+  chartier:  {later:1, say:"Dinner is the cheapest of the trip. Bouillon Chartier opened in 1896: starters from €1, mains from €7, and no bookings. A full meal is under €20.", img:'r12-chartier', rose:11, cap:{t:'Bouillon Chartier', d:'Another time',
      p:'Opened by the Chartier brothers in 1896. Starters from €1, mains from €7, no bookings.',
      rows:[['Open', 'Every day, 11:30 a.m. – midnight']], $:'A full meal under €20'}},
 
   /* 下次再來：只有點圖釘或玫瑰才進去 */
-  giverny:   {later:1, img:'c5-giverny', cap:{t:'Giverny', d:'Another time',
+  giverny:   {say:"Monet's water garden. We ran out of days, so this one waits for her.", later:1, img:'c5-giverny', cap:{t:'Giverny', d:'Another time',
      p:"Monet's water garden, 75 km away. We ran out of days, so this one waits for her.",
      rows:[['Train', 'Saint-Lazare → Vernon-Giverny'], ['Open', 'April – November, 10 a.m. – 6 p.m.']], $:'€13 per person'}},
-  market:    {later:1, img:'c10-market', cap:{t:'Saxe-Breteuil', d:'Another time',
+  market:    {say:"A market with the Eiffel Tower at the end of the street, and Rodin's garden next door.", later:1, img:'c10-market', cap:{t:'Saxe-Breteuil', d:'Another time',
      p:"A market with the Eiffel Tower at the end of the street, and Rodin's garden next door.",
      rows:[['Market', 'Thursday and Saturday mornings'], ['Rodin', 'Closed Mondays']], $:'Rodin €14 per person'}},
-  trainbleu: {later:1, img:'r7-train-bleu', rose:6, cap:{t:'Le Train Bleu', d:'Another time · Gare de Lyon',
+  trainbleu: {say:"Le Train Bleu: a gilded dining room above the platforms of Gare de Lyon.", later:1, img:'r7-train-bleu', rose:6, cap:{t:'Le Train Bleu', d:'Another time · Gare de Lyon',
      p:'A gilded dining room above the train platforms, painted from wall to ceiling.',
      rows:[['Open', 'Every day']], $:'Menus €57 · €78 · €120'}},
-  laperouse: {later:1, img:'r8-laperouse', rose:7, cap:{t:'Lapérouse', d:'Another time · Left Bank',
+  laperouse: {say:"Lapérouse has been open since 1766, with tiny private rooms.", later:1, img:'r8-laperouse', rose:7, cap:{t:'Lapérouse', d:'Another time · Left Bank',
      p:'Open since 1766, with tiny private salons once used for secret meetings.',
      rows:[['Open', 'Every day · book ahead']], $:'≈ €135 per person'}},
-  baudy:     {later:1, img:'r10-baudy', rose:9, cap:{t:'Restaurant Baudy', d:'Another time · Giverny',
+  baudy:     {say:"Restaurant Baudy: the old inn in Giverny where Impressionist painters met.", later:1, img:'r10-baudy', rose:9, cap:{t:'Restaurant Baudy', d:'Another time · Giverny',
      p:'The old inn where Impressionist painters met. Diners can visit the studio and the rose garden.', $:'From ≈ €38 per person'}},
 };
 
-/* ---------- 7 天 ----------
-   顏色取自筆記本的 7 個頁籤。stops：照順序走的站和時間；legs：站與站之間怎麼移動（比 stops 少一個）
-   plan：寫在筆記本上的行程。交通時間依地址距離和地鐵站數估算，2026 年票價 */
+/* ---------- 5 天 ----------
+   顏色取自筆記本的頁籤。stops：照順序走的站和時間；legs：站與站之間怎麼移動（比 stops 少一個）
+   plan：寫在筆記本上的行程。交通時間依地址距離和地鐵站數估算，2026 年票價
+   營業日：爵士週一到週六、羅浮宮週二休館、凡爾賽夜間噴泉只有週六 */
 const DAYS = [
-  {n:1, date:'Wednesday 16 June', title:'Hello, Paris', c:'#b0444a',
-   stops:[['cdg','8:00'], ['pavillon',''], ['breizh','lunch'], ['marais',''], ['jazz','22:00']],
-   legs:[['T02-sedan','Driver · 45–60 min'], ['','Walk · 10 min'], ['','Walk'], ['','Walk · 15 min']],
-   plan:['8:00 Land, driver to the hotel', 'Check in: Pavillon de la Reine', '13:00 Crêpes at Breizh Café', 'A slow walk in Le Marais', '22:00 Jazz, Duc des Lombards']},
-  {n:2, date:'Thursday 17 June', title:'Two museums', c:'#c9837a',
-   stops:[['pavillon',''], ['louvre','9:00'], ['angelina','lunch'], ['orsay','afternoon'], ['plenitude','19:30']],
-   legs:[['T03-metro','Métro 1 · 20 min'], ['','Walk · 10 min'], ['','Walk over the river · 15 min'], ['','Walk · 20 min']],
-   plan:['9:00 The Louvre (Métro 1)', '13:00 Hot chocolate, Angelina', "15:00 Musée d'Orsay", '19:30 Dinner at Plénitude']},
-  {n:3, date:'Friday 18 June', title:'Glass, books and the river', c:'#8f9a5c',
-   stops:[['pavillon',''], ['chapelle','9:00'], ['leftbank',''], ['flore','lunch'], ['herme',''], ['cruise','19:00']],
-   legs:[['T03-metro','Métro 1 + 4 · 20 min'], ['','Walk · 8 min'], ['T03-metro','Métro 4 · 10 min'], ['','Walk · 5 min'], ['T08-taxi','Taxi · 20 min']],
-   plan:['9:00 Sainte-Chapelle, flowers', '11:00 Books on the Left Bank', '13:00 Lunch, Café de Flore', 'Macarons, Pierre Hermé', '19:00 Dinner cruise on the Seine']},
-  {n:4, date:'Saturday 19 June', title:'A day at the palace', c:'#5d8496',
-   stops:[['pavillon',''], ['shangri','luggage'], ['versailles','day'], ['ore','lunch'], ['shangri','midnight']],
-   legs:[['T08-taxi','Taxi · 30 min'], ['T04-rer','RER C · 1 hour'], ['','Walk'], ['T02-sedan','Car home · 35 min']],
-   plan:['Taxi to the Shangri-La', 'RER C to Versailles', '12:00 Lunch at Ore', 'The palace and gardens', '20:30 Night Fountains', 'Car back to the hotel']},
-  {n:5, date:'Sunday 20 June', title:'Up the hill, up the tower', c:'#9a7558',
-   stops:[['shangri',''], ['montmartre','before 10:30'], ['trocadero','sunset'], ['julesverne','dinner']],
-   legs:[['T03-metro','Métro 6 + 2 · 45 min'], ['T03-metro','Métro 2 + 6 · 40 min'], ['','Walk over the river · 12 min']],
-   plan:['Montmartre before 10:30', 'A slow afternoon', 'Sunset at Trocadéro', 'Dinner at Le Jules Verne']},
-  {n:6, date:'Monday 21 June', title:'The longest day', c:'#7f7a8e',
-   stops:[['shangri',''], ['dupain','breakfast'], ['canal',''], ['fete','all day'], ['chartier','dinner']],
-   legs:[['T03-metro','Métro 9 · 35 min'], ['','Walk · 2 min'], ['','Walk · 8 min'], ['T03-metro','Métro 8 · 20 min']],
-   plan:['Breakfast, Du Pain et des Idées', 'Canal Saint-Martin', 'Fête de la Musique all day', 'Dinner at Bouillon Chartier']},
-  {n:7, date:'Tuesday 22 June', title:'Au revoir', c:'#cdb38f',
-   stops:[['shangri','8:00'], ['cdg','11:20']],
+  {n:1, say:"Day 1: we land at 8, and a driver takes us to the Shangri-La. We rest, walk to Trocadéro for sunset, and cross the river to dinner.", date:'Friday 18 June', title:'Hello, Paris', c:'#b0444a',
+   stops:[['cdg','8:00'], ['shangri','check in'], ['trocadero','sunset'], ['julesverne','dinner']],
+   legs:[['T02-sedan','Driver · 45–60 min'], ['','Walk · 5 min'], ['','Walk over the river · 12 min']],
+   plan:['8:00 Land, driver to hotel', 'Rest, the tower outside', 'Sunset at Trocadéro', 'Dinner, Le Jules Verne']},
+  {n:2, say:"Day 2 starts with the window you saw at the beginning. Then we take the RER C to Versailles, about one hour. The show ends after 11, so we book a car home.", date:'Saturday 19 June', title:'A day at the palace', c:'#c9837a',
+   stops:[['shangri','8:00'], ['versailles','day'], ['ore','lunch'], ['shangri','midnight']],
+   legs:[['T04-rer','RER C · 1 hour'], ['','Walk'], ['T02-sedan','Car home · 35 min']],
+   plan:['RER C to Versailles', '12:00 Lunch at Ore', 'The palace and gardens', '20:30 Night Fountains', 'Car back to the hotel']},
+  {n:3, say:"Day 3: we move to our second hotel, in the Marais. Then stained glass, lunch on the Left Bank, and dinner on the river.", date:'Sunday 20 June', title:'Glass and the river', c:'#8f9a5c',
+   stops:[['shangri','10:00'], ['pavillon','luggage'], ['chapelle','11:00'], ['flore','lunch'], ['cruise','19:00']],
+   legs:[['T08-taxi','Taxi · 30 min'], ['T03-metro','Métro 1 + 4 · 20 min'], ['T03-metro','Métro 4 · 10 min'], ['T08-taxi','Taxi · 20 min']],
+   plan:['Taxi to Pavillon de la Reine', '11:00 Sainte-Chapelle', '13:00 Lunch, Café de Flore', '19:00 Dinner on the Seine']},
+  {n:4, say:"Day 4 is the 21st of June, the longest day of the year: a museum in the morning, music all afternoon, and jazz at night.", date:'Monday 21 June', title:'The longest day', c:'#5d8496',
+   stops:[['pavillon',''], ['louvre','9:00'], ['angelina','lunch'], ['fete','afternoon'], ['jazz','22:00']],
+   legs:[['T03-metro','Métro 1 · 20 min'], ['','Walk · 10 min'], ['','Walk'], ['','Follow the music']],
+   plan:['9:00 The Louvre (Métro 1)', '13:00 Hot chocolate, Angelina', 'Fête de la Musique', '22:00 Jazz, Duc des Lombards']},
+  {n:5, say:"Day 5: the driver picks us up at 8, and EVA Air BR88 leaves at 11:20.", date:'Tuesday 22 June', title:'Au revoir', c:'#9a7558',
+   stops:[['pavillon','8:00'], ['cdg','11:20']],
    legs:[['T02-sedan','Driver · 45–60 min']],
    plan:['8:00 Driver to the airport', '11:20 EVA Air BR88 home']},
 ];
-const LATER_PLAN = ['Giverny & Restaurant Baudy', 'Saxe-Breteuil market, Rodin', 'Le Train Bleu · Lapérouse', 'The Opéra · the Arc'];
+/* 誰講哪一段 */
+const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:4, 5:4}, outro:4};
+const MEMBERS = {1:'Member 1', 2:'陳威廷', 3:'劉紘毅', 4:'許良宏'};   // 封面、分工頁、講稿都用這裡的名字
+const TEAM = {
+  1: 'The idea and the opening: the morning in Paris, the map, getting around, the notebook',
+  2: 'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles',
+  3: 'Day 3: Pavillon de la Reine, Sainte-Chapelle, lunch on the Left Bank, dinner on the Seine',
+  4: 'Days 4–5: the Louvre, the music festival, jazz, the twelve roses, the budget and the ending',
+};
+const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Baudy', 'Plénitude · Le Train Bleu', 'Saxe-Breteuil market, Rodin'];
 
 /* 花束：11 朵玫瑰（x, y）＋名牌位置（lx, ly；r = 名牌在左邊、靠右對齊）。Baudy 沒有玫瑰，只有名牌。
    key：對應 PAGES 的哪一頁 */
 const ROSES = [
-  {key:'julesverne', x:945,  y:130, lx:1250, ly:70,  day:5},
-  {key:'angelina',   x:785,  y:150, lx:615,  ly:110, r:1, day:2},
-  {key:'flore',      x:1105, y:155, lx:1250, ly:160, day:3},
-  {key:'herme',      x:695,  y:270, lx:615,  ly:220, r:1, day:3},
-  {key:'dupain',     x:860,  y:275, lx:615,  ly:300, r:1, day:6},
-  {key:'breizh',     x:695,  y:400, lx:615,  ly:400, r:1, day:1},
-  {key:'trainbleu',  x:1035, y:280, lx:1250, ly:250},
-  {key:'laperouse',  x:1200, y:290, lx:1250, ly:330},
-  {key:'plenitude',  x:810,  y:425, lx:615,  ly:490, r:1, day:2},
-  {key:'baudy', bud:1,              lx:1250, ly:600},
-  {key:'ore',        x:965,  y:430, lx:1250, ly:510, day:4},
-  {key:'chartier',   x:1115, y:420, lx:1250, ly:420, day:6},
+  {key:'julesverne', x:945,  y:130, lx:1222, ly:70,  day:5, day:1},
+  {key:'angelina',   x:785,  y:150, lx:615,  ly:110, r:1, day:4},
+  {key:'flore',      x:1105, y:155, lx:1222, ly:160, day:3},
+  {key:'herme',      x:695,  y:270, lx:615,  ly:220, r:1},
+  {key:'dupain',     x:860,  y:275, lx:615,  ly:300, r:1},
+  {key:'breizh',     x:695,  y:400, lx:615,  ly:400, r:1},
+  {key:'trainbleu',  x:1035, y:280, lx:1222, ly:250},
+  {key:'laperouse',  x:1200, y:290, lx:1222, ly:330},
+  {key:'plenitude',  x:810,  y:425, lx:615,  ly:490, r:1},
+  {key:'baudy', bud:1,              lx:1222, ly:600},
+  {key:'ore',        x:965,  y:430, lx:1222, ly:510, day:2},
+  {key:'chartier',   x:1115, y:420, lx:1222, ly:420},
 ];
 
 /* ---------- 開場和收尾的頁（每天的頁由 DAYS 自動產生）。nav：底部導覽列的名字；plain：不畫路線 ---------- */
 const INTRO = [
-  {k:'bed0', nav:'Start'},
-  {k:'bed1', sub:'8 a.m. The first view of Paris should be this one.'},
-  {k:'phone', sub:'Everything we planned is saved in one map.'},
-  {k:'map', plain:1, nav:'Map', card:`<h2>Our Paris</h2><p>7 days, 6 nights<br>16–22 June 2027</p>`, mini:1},
-  {k:'map', plain:1, nav:'Plan', card:`<h2>The plan</h2>
+  {k:'slide', id:'cover', nav:'Start', say:"Good morning. We are Group 9, and this is “Paris, for Two”: a luxury trip for two. Well, the second person is still loading."},
+  {k:'bed0', say:"It's 8 a.m. on our second day in Paris. We arrived yesterday, and this is the view we wake up to.", sub:'Day 2 · 8 a.m. · the Shangri-La'},
+  {k:'bed1', say:"If you go to Paris, this should be your first morning view.", sub:'The first view of Paris should be this one.'},
+  {k:'phone', say:"Everything we planned is in one map. Let us show you.", sub:'Everything we planned is saved in one map.'},
+  {k:'map', plain:1, nav:'Map', say:"Five days, four nights, from the 18th to the 22nd of June, 2027. The pale places are for next time.", card:`<h2>Our Paris</h2><p>5 days, 4 nights<br>18–22 June 2027</p>`, mini:1},
+  {k:'map', plain:1, nav:'Plan', say:"Our style is luxury, but slow: only two or three things a day. Why June? The sun sets at 10 p.m., the roses are blooming, and on the 21st the whole city plays music for free.", card:`<h2>The plan</h2>
      <p>Luxury, but slow. Only two or three things a day.</p>
-     <p>Museums in the morning, jazz at night, and a date every evening.</p>
+     <p>A view of the tower, a palace, the river, and a date every evening.</p>
      <p><b>Why June?</b> The sun sets around 10 p.m., the roses are in bloom, and on 21 June the whole city plays music for free.</p>`},
-  {k:'map', plain:1, card:`<h2>Getting around</h2>
+  {k:'map', plain:1, say:"We fly EVA Air business class, direct. A driver meets us at the airport. In the city we take the Métro, only €2.55 a ride, and a taxi late at night.", card:`<h2>Getting around</h2>
      <div class="row"><img src="assets/web/icons/T01-plane.webp" alt=""><div><b>EVA Air, business</b>Taipei → Paris direct, about 13 h</div></div>
      <div class="row"><img src="assets/web/icons/T02-sedan.webp" alt=""><div><b>Private driver</b>CDG → hotel, €127</div></div>
      <div class="row"><img src="assets/web/icons/T03-metro.webp" alt=""><div><b>Métro &amp; RER</b>€2.55 a ride, even to Versailles</div></div>
      <div class="row"><img src="assets/web/icons/T08-taxi.webp" alt=""><div><b>Taxi or car</b>for late nights</div></div>`},
-  {k:'map', overview:1, card:`<h2>Seven days</h2><p>One color for each day.</p>`, mini:1},
-  {k:'note', spread:1, nav:'Notebook'},
-  {k:'note', spread:2},
+  {k:'map', overview:1, say:"Each color is one day.", card:`<h2>Five days</h2><p>One color for each day.</p>`, mini:1},
+  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper, one block for each day. Let's start with Day 1."},
 ];
 const OUTRO = [
-  {k:'bouquet', nav:'Roses', card:`<h2>Twelve roses</h2><p>Every rose is a table. Nine are in the plan, three wait for next time.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
-  {k:'slide', id:'budget', nav:'Budget'},
-  {k:'slide', id:'team', nav:'Team'},
-  {k:'slide', id:'end', nav:'End'},
-  {k:'slide', id:'sources', nav:'Sources'},
+  {k:'bouquet', nav:'Roses', say:"We kept the restaurants as a bouquet. Every rose is one table: four are in this trip, and eight wait for next time.", card:`<h2>Twelve roses</h2><p>Every rose is a table. Four are in this trip, eight wait for next time.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
+  {k:'slide', id:'budget', nav:'Budget', say:"For two people, five days: about €22,200, or 800,000 Taiwan dollars. Flights and hotels are most of it."},
+  {k:'slide', id:'team', nav:'Team', say:"This is how we shared the work."},
+  {k:'slide', id:'end', nav:'End', say:"Everything is booked. The flights, the hotels, the restaurants. Everything except her. Thank you."},
+  {k:'slide', id:'sources', nav:'Sources', say:"(No need to speak. Stay on the last page for questions.)"},
 ];
 
-/* 預算（歐元，兩人，7 天）。依 2026 年價格；餐飲、計程車、旅拍為估算 */
-const BUDGET = [['Flights', 9156], ['Hotels', 12090], ['Food', 2750], ['Transport', 540], ['Tickets & jazz', 380], ['Photographer', 450], ['10% reserve', 2537]];
-const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Pavillon de la Reine 3 nights × €600 + Shangri-La 3 nights × €3,430. Based on 2026 prices; food, taxis and the photographer are estimates.';
+/* 預算（歐元，兩人，5 天）。依 2026 年價格；機票沿用 2026 年同航線票價，餐飲、交通、旅拍為估算
+   餐飲：Jules Verne 690＋Ore 200＋遊船 350＋Flore 40＋Angelina 80＋其他餐約 400
+   交通：機場接送 2 × €127＋地鐵、計程車、凡爾賽叫車　門票：羅浮宮、聖禮拜堂、夜間噴泉、爵士 */
+const BUDGET = [['Flights', 9156], ['Hotels', 8060], ['Food', 1800], ['Transport', 500], ['Tickets & jazz', 250], ['Photographer', 450], ['10% reserve', 2022]];
+const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Shangri-La 2 nights × €3,430 + Pavillon de la Reine 2 nights × €600. Based on 2026 prices; food, transport and the photographer are estimates.';
 
 /* 來源頁 */
 const SOURCES = [

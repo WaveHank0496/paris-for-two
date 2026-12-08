@@ -247,12 +247,13 @@ const INTRO = [
      <div class="why"><img src="assets/web/plan-fete.webp" alt=""><div><b>21 June: Music Day</b><i>Fête de la Musique</i>, free music everywhere</div></div>`},
   {k:'map', plain:1, wide:1, say:"We fly EVA Air business class, direct, overnight. A driver meets us at the airport. In the city we take the Métro, only €2.55 a ride, and a taxi late at night.", card:`<h2>Getting around</h2>
      <div class="pass">
-       <div class="pass-top"><b>EVA AIR</b><span>BOARDING PASS · Royal Laurel Class</span></div>
+       <div class="pass-top"><b>EVA AIR</b><span>BOARDING PASS · ROUND TRIP · 2 PASSENGERS · BUSINESS</span></div>
        <div class="pass-main">
-         <div class="pass-route"><div><big>TPE</big>Taipei</div><img src="assets/web/icons/T01-plane.webp" alt=""><div><big>CDG</big>Paris</div></div>
-         <div class="pass-info"><div><small>Flight</small>BR 87</div><div><small>Date</small>17 JUN 2027</div><div><small>Arrive</small>18 JUN · 08:00</div><div><small>Passengers</small>2 · for two</div></div>
+         <div class="pass-leg"><em>OUTBOUND</em><div class="pass-route"><div><big>TPE</big>Taipei</div><img src="assets/web/icons/T01-plane.webp" alt=""><div><big>CDG</big>Paris</div></div>
+           <div class="pass-info"><div><small>Flight</small>BR 87</div><div><small>Date</small>17 JUN 2027</div><div><small>Arrive</small>18 JUN · 08:00</div></div></div>
+         <div class="pass-leg"><em>RETURN</em><div class="pass-route"><div><big>CDG</big>Paris</div><img class="back" src="assets/web/icons/T01-plane.webp" alt=""><div><big>TPE</big>Taipei</div></div>
+           <div class="pass-info"><div><small>Flight</small>BR 88</div><div><small>Date</small>22 JUN 2027</div><div><small>Depart</small>11:20</div></div></div>
        </div>
-       <div class="pass-stub"><small>Home</small><big>BR 88</big>22 JUN · 11:20<br>CDG → TPE</div>
      </div>
      <div class="grid">
        <div class="row"><img src="assets/web/icons/T02-sedan.webp" alt=""><div><b>Private driver</b>Airport ↔ hotel, €127</div></div>

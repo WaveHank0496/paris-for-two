@@ -154,15 +154,19 @@
   .card.wide h2{margin-bottom:26px}
   .pass{display:flex;flex-wrap:wrap;border-radius:18px;overflow:hidden;background:#fffdf7;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:"Segoe UI",Arial,sans-serif;color:#1d3b2f}
   .pass-top{flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;background:#00694b;color:#fff;padding:14px 30px;box-sizing:border-box;border-bottom:8px solid #f0861e}
-  .pass-top b{font:800 38px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
-  .pass-top span{font-size:22px;letter-spacing:.08em}
-  .pass-main{flex:1;padding:22px 30px 24px}
-  .pass-route{display:flex;align-items:center;gap:26px;font-size:24px;color:#5a6e64}
-  .pass-route big{display:block;font:800 76px/1 "Segoe UI",Arial,sans-serif;color:#00694b}
-  .pass-route img{width:130px}
-  .pass-info{display:flex;gap:30px;margin-top:16px;font-size:26px;font-weight:600;white-space:nowrap}
+  .pass-top b{font:800 38px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;white-space:nowrap}
+  .pass-top span{font-size:20px;letter-spacing:.08em;white-space:nowrap}
+  .pass-main{flex:1;padding:18px 30px 18px}
+  .pass-leg{display:flex;align-items:center;gap:22px}
+  .pass-leg + .pass-leg{margin-top:12px;padding-top:12px;border-top:2px dashed #d3ddd7}
+  .pass-leg em{flex:0 0 104px;font:700 17px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.1em;color:#f0861e;font-style:normal}
+  .pass-route{display:flex;align-items:center;gap:16px;font-size:19px;color:#5a6e64;flex:0 0 296px}
+  .pass-route big{display:block;font:800 50px/1 "Segoe UI",Arial,sans-serif;color:#00694b}
+  .pass-route img{width:84px}
+  .pass-route img.back{transform:scaleX(-1)}
+  .pass-info{display:flex;gap:26px;font-size:22px;font-weight:600;white-space:nowrap}
   .pass-info small,.pass-stub small{display:block;font-size:17px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#f0861e}
-  .pass-stub{flex:0 0 200px;border-left:3px dashed #b9c7bf;padding:22px 26px;font-size:22px;line-height:1.35;background:#f4f8f5}
+  .pass-stub{flex:0 0 170px;border-left:3px dashed #b9c7bf;padding:22px 26px;font-size:22px;line-height:1.35;background:#f4f8f5}
   .pass-stub big{display:block;font:800 44px/1.1 "Segoe UI",Arial,sans-serif;color:#00694b}
   .card.wide .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;margin-top:30px}
   .card.wide .row{font-size:28px;margin:0}
@@ -228,7 +232,7 @@
   /* 右邊的拱形窗：裡面是鐵塔 */
   #coverArch{position:absolute;left:860px;top:86px;width:590px;height:730px;border-radius:295px 295px 6px 6px;overflow:hidden;
              box-shadow:0 0 0 4px #5e1a25,0 0 0 8px #d9b871,0 0 0 15px #5e1a25,0 0 0 16.5px #d9b871,0 20px 50px rgba(0,0,0,.45)}
-  #coverArch img{position:absolute;height:940px;left:-658px;top:-40px}
+  #coverArch img{position:absolute;height:800px;left:-502px;top:16px}   /* 塔尖在圖的正中間（x 50%），對齊拱窗中心 295px */
   #coverText{position:absolute;left:130px;top:170px;width:680px}
   #cover h1{font-size:140px;line-height:.95;margin:0;font-weight:400;font-style:italic;color:#f6ecd9}
   #cover p{font-size:36px;margin:48px 0 0;line-height:1.3;color:#eadcc6}
@@ -929,6 +933,7 @@ function renderAB(A, ka, B, kb, t){
           for (const n of noteEls) if (n.spread === spread && !!n.right === right){
             const c = n.el.cloneNode(true);
             c.style.left = parseFloat(n.el.style.left) - x0 + 'px'; c.style.top = parseFloat(n.el.style.top) - 195 + 'px';
+            c.style.opacity = 1; c.style.transform = '';   // 原本那份可能還是隱藏的，複本要看得到
             face.appendChild(c);
           }
         };

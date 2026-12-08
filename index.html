@@ -42,15 +42,11 @@
   .nday b{display:block;font-size:25px;font-weight:700;line-height:1.2;margin-bottom:6px}
   .nday b i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;background:var(--c);vertical-align:1px}
   .nday ul{margin:0;padding:0 0 0 20px;font-size:20px;line-height:1.36}
-  .nart{position:absolute;width:320px;height:260px;pointer-events:none}
+  .nart{position:absolute;width:326px;height:230px;pointer-events:none}
   .nart .np{position:absolute;left:80px;top:0;width:150px;padding:8px 8px 30px;background:#fbf7ef;box-shadow:0 4px 10px rgba(0,0,0,.25);transform:rotate(-5deg)}
   .nart .np img{width:150px;height:160px;object-fit:cover;display:block}
   .nart .np i{position:absolute;left:45px;top:-14px;width:80px;height:26px;background:rgba(201,131,122,.55);transform:rotate(4deg)}
   .nart .np span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:20px "Segoe Print","Bradley Hand",cursive;color:#2b2326}
-  .nart svg{position:absolute;fill:none;stroke:#b0444a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-  .nart .h1{left:10px;top:120px;width:58px;transform:rotate(-12deg)}
-  .nart .h2{left:262px;top:40px;width:48px;transform:rotate(14deg);stroke-width:6}
-  .nart .h3{left:250px;top:160px;width:64px;fill:#b0444a;stroke:none;transform:rotate(8deg)}
   .nday li{margin:0}
   .nday.later{cursor:default}
   .nday.later:hover{background:none}
@@ -571,13 +567,9 @@ const NOTE_X = [476, 838];   // 左頁、右頁的字從這裡開始
       const el = document.createElement('div');
       el.style.left = NOTE_X[p % 2] + 'px'; el.style.top = y + 'px';
       if (it === 'art'){
-        el.style.top = Math.max(y, 450) + 'px';
         // 最後一頁：貼一張拍立得、畫幾顆愛心
         el.className = 'nart';
-        el.innerHTML = `<div class="np"><img src="assets/web/her-sunset-eiffel.webp" alt=""><i></i><span>Paris, for two</span></div>
-          <svg viewBox="0 0 120 110" class="h1"><path d="M60 100 C20 70 4 48 10 28 C16 8 44 6 58 30 C66 8 98 4 108 26 C116 48 92 74 60 100 Z"/></svg>
-          <svg viewBox="0 0 120 110" class="h2"><path d="M58 96 C28 70 10 50 16 30 C22 12 46 12 56 34 C62 12 90 8 100 28 C108 46 86 72 58 96 M50 40 C54 52 62 60 70 66"/></svg>
-          <svg viewBox="0 0 120 110" class="h3"><path d="M62 98 C24 72 8 50 12 30 C16 10 44 8 58 32 C68 10 98 8 106 30 C112 50 90 74 62 98 Z"/></svg>`;
+        el.innerHTML = `<div class="np"><img src="assets/web/her-sunset-eiffel.webp" alt=""><i></i><span>Paris, for two</span></div>`;
         add(el, p); continue;
       }
       const d = it === 'later' ? null : DAYS[it - 1], lines = d ? d.plan : LATER_PLAN;
@@ -586,10 +578,19 @@ const NOTE_X = [476, 838];   // 左頁、右頁的字從這裡開始
         `<ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
       if (d) el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[d.n]); });
       add(el, p);
-      // 依行數往下排：一行約 24 個字
-      y += 58 + lines.reduce((n, l) => n + Math.ceil(l.length / 27), 0) * 28;
     }
   });
+  // 每一頁的內容在紙上上下置中（紙面 y 195–725）
+  const GAP = 34;
+  const sc = $('noteScene'), hid = sc.classList.contains('hidden');   // 要量高度，先暫時顯示
+  sc.classList.remove('hidden'); sc.style.visibility = 'hidden';
+  NOTE_PAGES.forEach((items, p) => {
+    const els = noteEls.filter(n => n.spread === Math.floor(p / 2) + 1 && n.right === p % 2).map(n => n.el);
+    const total = els.reduce((h, el) => h + el.offsetHeight, 0) + GAP * (els.length - 1);
+    let y = 195 + Math.max(24, (530 - total) / 2);
+    for (const el of els){ el.style.top = y + 'px'; y += el.offsetHeight + GAP; }
+  });
+  if (hid) sc.classList.add('hidden'); sc.style.visibility = '';
   // 頁籤也可以點
   [268, 330, 393, 455, 518, 580, 645].slice(0, DAYS.length).forEach((y, i) => {
     const t = document.createElement('div'); t.className = 'ntab'; t.style.top = (y - 24) + 'px';

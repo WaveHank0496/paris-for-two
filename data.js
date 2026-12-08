@@ -210,7 +210,7 @@ const PARTS = {
   4: {who:'', what:'Day 5 and the ending: the twelve small surprises, the budget, the last page'},
 };
 const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
-/* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 拍立得和愛心 */
+/* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 貼上的拍立得 */
 const NOTE_PAGES = [[1, 2], [3], [4, 5], ['later', 'art']];
 const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Baudy', 'Plénitude · Le Train Bleu', 'Saxe-Breteuil market, Rodin'];
 

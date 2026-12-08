@@ -33,15 +33,24 @@
   #noteWorld > img{position:absolute;left:-6px;top:0;height:900px}
   /* 翻頁：右頁沿著書脊翻到左邊 */
   #leaf{position:absolute;left:802px;top:195px;width:377px;height:530px;transform-origin:0 50%;transform-style:preserve-3d;display:none;z-index:2;pointer-events:none}
-  #leaf div{position:absolute;inset:0;backface-visibility:hidden;background:url(assets/web/notebook2.webp) no-repeat;background-size:1612px 900px}
+  #leaf > div{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:url(assets/web/notebook2.webp) no-repeat;background-size:1612px 900px}
   #leaf .f{background-position:-808px -195px}
   #leaf .b{background-position:-431px -195px;transform:rotateY(180deg)}
-  #leaf div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(80,50,40,var(--sh,0)),rgba(80,50,40,0) 60%)}
-  .nday{position:absolute;width:312px;padding:4px 6px;cursor:pointer;font-family:"Segoe Print","Bradley Hand",Georgia,serif;color:#2b2326}
+  #leaf > div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(80,50,40,var(--sh,0)),rgba(80,50,40,0) 60%)}
+  .nday{position:absolute;width:326px;padding:4px 6px;cursor:pointer;font-family:"Segoe Print","Bradley Hand",Georgia,serif;color:#2b2326}
   .nday:hover{background:rgba(196,49,59,.08)}
-  .nday b{display:block;font-size:23px;font-weight:700;line-height:1.2;margin-bottom:4px}
+  .nday b{display:block;font-size:25px;font-weight:700;line-height:1.2;margin-bottom:6px}
   .nday b i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;background:var(--c);vertical-align:1px}
-  .nday ul{margin:0;padding:0 0 0 18px;font-size:18px;line-height:1.3}
+  .nday ul{margin:0;padding:0 0 0 20px;font-size:20px;line-height:1.36}
+  .nart{position:absolute;width:320px;height:260px;pointer-events:none}
+  .nart .np{position:absolute;left:80px;top:0;width:150px;padding:8px 8px 30px;background:#fbf7ef;box-shadow:0 4px 10px rgba(0,0,0,.25);transform:rotate(-5deg)}
+  .nart .np img{width:150px;height:160px;object-fit:cover;display:block}
+  .nart .np i{position:absolute;left:45px;top:-14px;width:80px;height:26px;background:rgba(201,131,122,.55);transform:rotate(4deg)}
+  .nart .np span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:20px "Segoe Print","Bradley Hand",cursive;color:#2b2326}
+  .nart svg{position:absolute;fill:none;stroke:#b0444a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .nart .h1{left:10px;top:120px;width:58px;transform:rotate(-12deg)}
+  .nart .h2{left:262px;top:40px;width:48px;transform:rotate(14deg);stroke-width:6}
+  .nart .h3{left:250px;top:160px;width:64px;fill:#b0444a;stroke:none;transform:rotate(8deg)}
   .nday li{margin:0}
   .nday.later{cursor:default}
   .nday.later:hover{background:none}
@@ -550,27 +559,36 @@ for (const b of [...badgeEls, ...pillEls]) $('world').appendChild(b.inner.parent
 $('dayTabs').innerHTML = DAYS.map(d => `<div data-day="${d.n}" style="--c:${d.c}">Day ${d.n}</div>`).join('');
 $('dayTabs').querySelectorAll('div').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[+el.dataset.day]); }));
 
-/* ---------- 筆記本：4 頁（2 個跨頁），每天的完整行程，點了飛到那天的地圖 ---------- */
+/* ---------- 筆記本：4 頁（2 個跨頁），每一頁放 1–2 天，最後一頁是下次再來和小插圖。點了飛到那天的地圖 ---------- */
 const noteEls = [];
+const NOTE_X = [476, 838];   // 左頁、右頁的字從這裡開始
 (function buildNotebook(){
   const W = $('noteWorld');
-  const blocks = [...DAYS.map(d => ({d, lines: d.plan})), {later: 1, lines: LATER_PLAN}];
-  // 一頁三個區塊：左頁 Day 1–3，右頁 Day 4–5 + 下次再來（超過 6 個就翻到下一個跨頁）
-  // 依行數往下排：一行約 28 個字
-  const yAt = {};
-  blocks.forEach((b, i) => {
-    const spread = Math.floor(i / 6) + 1, k = i % 6, right = k >= 3, page = spread * 2 + right;
-    const el = document.createElement('div');
-    el.className = 'nday' + (b.later ? ' later' : '');
-    const y = yAt[page] || 200;
-    yAt[page] = y + 52 + b.lines.reduce((n, l) => n + Math.ceil(l.length / 28), 0) * 24;
-    el.style.left = (right ? 838 : 476) + 'px'; el.style.top = y + 'px';
-    const d = b.d;
-    el.innerHTML = (d ? `<b style="--c:${d.c}"><i></i>Day ${d.n} · ${d.date.replace(/^(\w{3})\w*/, '$1')}</b>` : `<b>Another time</b>`) +
-      `<ul>${b.lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
-    if (d) el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[d.n]); });
-    W.appendChild(el);
-    noteEls.push({el, spread, right});
+  const add = (el, p) => { W.appendChild(el); noteEls.push({el, spread: Math.floor(p / 2) + 1, right: p % 2}); };
+  NOTE_PAGES.forEach((items, p) => {
+    let y = 214;
+    for (const it of items){
+      const el = document.createElement('div');
+      el.style.left = NOTE_X[p % 2] + 'px'; el.style.top = y + 'px';
+      if (it === 'art'){
+        el.style.top = Math.max(y, 450) + 'px';
+        // 最後一頁：貼一張拍立得、畫幾顆愛心
+        el.className = 'nart';
+        el.innerHTML = `<div class="np"><img src="assets/web/her-sunset-eiffel.webp" alt=""><i></i><span>Paris, for two</span></div>
+          <svg viewBox="0 0 120 110" class="h1"><path d="M60 100 C20 70 4 48 10 28 C16 8 44 6 58 30 C66 8 98 4 108 26 C116 48 92 74 60 100 Z"/></svg>
+          <svg viewBox="0 0 120 110" class="h2"><path d="M58 96 C28 70 10 50 16 30 C22 12 46 12 56 34 C62 12 90 8 100 28 C108 46 86 72 58 96 M50 40 C54 52 62 60 70 66"/></svg>
+          <svg viewBox="0 0 120 110" class="h3"><path d="M62 98 C24 72 8 50 12 30 C16 10 44 8 58 32 C68 10 98 8 106 30 C112 50 90 74 62 98 Z"/></svg>`;
+        add(el, p); continue;
+      }
+      const d = it === 'later' ? null : DAYS[it - 1], lines = d ? d.plan : LATER_PLAN;
+      el.className = 'nday' + (d ? '' : ' later');
+      el.innerHTML = (d ? `<b style="--c:${d.c}"><i></i>Day ${d.n} · ${d.date.replace(/^(\w{3})\w*/, '$1')}</b>` : `<b>Another time</b>`) +
+        `<ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+      if (d) el.addEventListener('click', e => { e.stopPropagation(); goTo(dayStep[d.n]); });
+      add(el, p);
+      // 依行數往下排：一行約 24 個字
+      y += 58 + lines.reduce((n, l) => n + Math.ceil(l.length / 27), 0) * 28;
+    }
   });
   // 頁籤也可以點
   [268, 330, 393, 455, 518, 580, 645].slice(0, DAYS.length).forEach((y, i) => {
@@ -893,20 +911,38 @@ function renderAB(A, ka, B, kb, t){
   if (op.note > 0){
     $('noteScene').style.opacity = op.note;
     $('noteWorld').style.transform = `translate(${800 - noteCam.cx * noteCam.z}px,${450 - noteCam.cy * noteCam.z}px) scale(${noteCam.z})`;
+    // 翻頁：前進時右頁沿書脊翻到左邊（正面是舊的右頁，背面是新的左頁）；後退反過來。從地圖進來時先翻開空白的一頁
+    const sp = s => s && s.k === 'note' ? s.spread : null, nA = sp(A), nB = sp(B);
+    let from, to, e;
+    if (nA && nB){ from = nA; to = nB; e = nA === nB ? 1 : ease(t); }
+    else { to = nA || nB; e = flip; from = flip < 1 ? 0 : to; }
+    const turning = from !== to && e < 1, fwd = to > from;
+    const staticL = turning ? (fwd ? from : to) : to, staticR = turning ? (fwd ? to : from) : to;
     const leaf = $('leaf');
-    leaf.style.display = flip < 1 ? 'block' : 'none';
-    leaf.style.transform = `perspective(2600px) rotateY(${-180 * flip}deg)`;
-    leaf.style.setProperty('--sh', (Math.sin(Math.PI * flip) * .45).toFixed(3));
-    leaf.style.opacity = 1 - clamp((flip - .8) / .2);   // 翻到底時淡掉，露出左頁的字
-    // 兩個跨頁：舊的往左滑走，新的從右邊進來
-    const sp = s => s && s.k === 'note' ? s.spread : null;
-    const sa = sp(A) || sp(B), sb = sp(B) || sp(A);
+    leaf.style.display = turning ? 'block' : 'none';
+    if (turning){
+      const front = fwd ? from : to, back = fwd ? to : from, key = front + '|' + back;
+      if (leaf.dataset.key !== key){
+        leaf.dataset.key = key;
+        const fill = (face, spread, right, x0) => {
+          face.innerHTML = '';
+          for (const n of noteEls) if (n.spread === spread && !!n.right === right){
+            const c = n.el.cloneNode(true);
+            c.style.left = parseFloat(n.el.style.left) - x0 + 'px'; c.style.top = parseFloat(n.el.style.top) - 195 + 'px';
+            face.appendChild(c);
+          }
+        };
+        fill(leaf.children[0], front, true, 802); fill(leaf.children[1], back, false, 425);
+      }
+      const ang = fwd ? e : 1 - e;
+      leaf.style.transform = `perspective(2600px) rotateY(${-180 * ang}deg)`;
+      leaf.style.setProperty('--sh', (Math.sin(Math.PI * ang) * .45).toFixed(3));
+    }
     for (const n of noteEls){
-      const v = lerp(n.spread === sa ? 1 : 0, n.spread === sb ? 1 : 0, sa === sb ? 0 : ease(t));
-      const dir = n.spread === sb && sa !== sb ? 1 : -1;
-      n.el.style.opacity = clamp(v * 2 - (sa === sb ? 0 : .5)) * (n.right ? 1 : clamp((flip - .8) / .2));
-      n.el.style.transform = `translateX(${(1 - v) * 40 * dir}px)`;
-      n.el.style.pointerEvents = v > .5 ? 'auto' : 'none';
+      const on = n.spread === (n.right ? staticR : staticL);
+      n.el.style.opacity = on ? 1 : 0;
+      n.el.style.transform = '';
+      n.el.style.pointerEvents = on && !turning ? 'auto' : 'none';
     }
   }
   show($('mapScene'), (op.map || 0) > 0);
@@ -1012,7 +1048,7 @@ function durFor(a, b){
   if (a.k === 'bed0' || b.k === 'bed0') return 5200;
   if (a.k === 'bed1' || (b.k === 'bed1' && a.k !== 'bed0')) return 2800;
   if (a.k === 'phone') return 3600;
-  if (a.k === 'note' && b.k === 'note') return 1400;
+  if (a.k === 'note' && b.k === 'note') return 2400;
   if (a.k === 'note' || b.k === 'note') return b.k === 'note' ? 4200 : 3400;
   if (a.k === 'map' && b.k === 'map' && a.day !== b.day) return 2600;
   return a.k === 'place' && b.k === 'place' ? 4800 : (a.k === 'place' || b.k === 'place') ? 3800 : 1900;

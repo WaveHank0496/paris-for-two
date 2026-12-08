@@ -210,6 +210,8 @@ const PARTS = {
   4: {who:'', what:'Day 5 and the ending: the twelve small surprises, the budget, the last page'},
 };
 const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
+/* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 拍立得和愛心 */
+const NOTE_PAGES = [[1, 2], [3], [4, 5], ['later', 'art']];
 const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Baudy', 'Plénitude · Le Train Bleu', 'Saxe-Breteuil market, Rodin'];
 
 /* 花束：11 朵玫瑰（x, y）＋名牌位置（lx, ly；r = 名牌在左邊、靠右對齊）。最後一個沒有玫瑰，只有名牌。
@@ -259,7 +261,8 @@ const INTRO = [
        <div class="row"><img src="assets/web/icons/T06-boat.webp" alt=""><div><b>On the Seine</b>Dinner cruise, Day 3</div></div>
      </div>`},
   {k:'map', overview:1, say:"Each color is one day.", card:`<h2>Five days</h2><p>One color for each day.</p>`, mini:1},
-  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper, one block for each day. Let's start with Day 1."},
+  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper. Days 1 and 2 on this page, Day 3 on the next."},
+  {k:'note', spread:2, say:"Days 4 and 5, and one page for next time. Let's start with Day 1."},
 ];
 const OUTRO = [
   {k:'bouquet', nav:'Roses', say:"The map shows the big sights. The bouquet is for the small surprises: four sweets, four photo spots and four little gifts, at least one every day. Here is one from each day.", card:`<h2>Twelve roses</h2><p>The small surprises: 4 sweets, 4 photos, 4 little gifts. At least one every day.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},

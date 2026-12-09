@@ -1000,7 +1000,7 @@ function renderAB(A, ka, B, kb, t){
     // 照片一張一張從左下滑進來
     const w = presence(+idx, ka, kb, t);
     polaEls[idx].forEach((p, k) => {
-      const e = ease(clamp((w * 1.6 - .6 - k * .15) / .4)), at = POLA_AT[k];
+      const m = +idx === photoStep ? photoT : 0, e = ease(clamp((w * m * 1.6 - .6 - k * .15) / .4)), at = POLA_AT[k];
       p.style.opacity = e > 0 ? 1 : 0;
       p.style.left = lerp(-260, at.x, e) + 'px'; p.style.top = lerp(980, at.y, e) + 'px';
       p.style.transform = `rotate(${lerp(-28, at.r, e)}deg)`;
@@ -1056,10 +1056,11 @@ function durFor(a, b){
   if (a.k === 'note' && b.k === 'note') return 2400;
   if (a.k === 'note' || b.k === 'note') return b.k === 'note' ? 4200 : 3400;
   if (a.k === 'map' && b.k === 'map' && a.day !== b.day) return 2600;
-  return a.k === 'place' && b.k === 'place' ? 4800 : (a.k === 'place' || b.k === 'place') ? 3800 : 1900;
+  return a.k === 'place' && b.k === 'place' ? 3400 : (a.k === 'place' || b.k === 'place') ? 2600 : 1900;
 }
 function settle(){
   anim = null;
+  if (at !== photoStep){ photoStep = null; photoT = 0; photoOn = false; }   // 換到別頁：照片收起來，回來時要再點一次
   if (typeof at === 'number'){ P = at; render(P); }
   else renderAB(HUB[at], at, HUB[at], at, 0);
 }
@@ -1121,6 +1122,7 @@ function goBack(){
 function onKey(e){
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)){ e.preventDefault(); forward(); }
   if (['ArrowLeft', 'PageUp'].includes(e.key)){ e.preventDefault(); backward(); }
+  if (e.key === 'p' || e.key === 'P') togglePhotos();
   if (e.key === 'Home') goTo(0);
   if (e.key === 'End') goTo(N);
   if (e.key === 'Escape') goBack();
@@ -1179,7 +1181,20 @@ setInterval(() => {
   const t = Math.floor((Date.now() - notesT0) / 1000);
   notesWin.document.getElementById('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }, 1000);
-$('stage').addEventListener('click', forward);
+/* 景點的拍立得：一進去只看大圖，點一下畫面（或按 P）照片才滑進來，再點一下收起來；換頁用方向鍵 */
+let photoT = 0, photoOn = false, photoStep = null, photoAnim = null;
+const hasPhotos = i => STEPS[i] && STEPS[i].k === 'place' && polaEls[i] && polaEls[i].some(p => !p.classList.contains('missing'));
+function togglePhotos(){
+  if (typeof at !== 'number' || anim || !hasPhotos(at)) return false;
+  if (photoStep !== at){ photoStep = at; photoOn = false; photoT = 0; }
+  photoOn = !photoOn;
+  const from = photoT, to = photoOn ? 1 : 0, st = performance.now();
+  cancelAnimationFrame(photoAnim);
+  const tick = now => { const k = clamp((now - st) / 1100); photoT = lerp(from, to, k); if (!anim) render(P); if (k < 1) photoAnim = requestAnimationFrame(tick); };
+  photoAnim = requestAnimationFrame(tick);
+  return true;
+}
+$('stage').addEventListener('click', () => { if (!togglePhotos()) forward(); });
 $('backBtn').addEventListener('click', e => { e.stopPropagation(); goBack(); });
 
 function fit(){

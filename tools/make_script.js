@@ -12,7 +12,7 @@ const WPM = 110, MOVE = 2.5;   // 每分鐘英文字數；每次換頁的動畫�
 const words = t => (t || '').split(/\s+/).filter(Boolean).length;
 const secs = t => Math.round(words(t) / WPM * 60);
 const pageOf = k => SPOTS[k] && 'page' in SPOTS[k] ? SPOTS[k].page : PAGES[k] ? k : null;
-const h2 = c => (c.match(/<h2>(.*?)<\/h2>/) || [, ''])[1];
+const h2 = c => (c.match(/<h2>(.*?)<\/h2>/) || [, ''])[1].replace(/<br>/g, ' ');
 const titleOf = s => ({bed0: 'The bedroom', bed1: 'The window', phone: 'The phone', bouquet: 'Twelve roses'})[s.k]
   || (s.k === 'map' ? h2(s.card) : s.k === 'note' ? `Notebook, pages ${s.spread * 2 - 1}–${s.spread * 2}`
   : {cover: 'Cover', budget: 'What it costs', team: 'Who did what', end: 'Ending', sources: 'Sources'}[s.id]);

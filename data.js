@@ -201,7 +201,7 @@ const DAYS = [
 /* 哪幾天是第幾個 part */
 const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:3, 5:4}, outro:4};
 /* 封面上的名字 */
-const NAMES = ['梁敬翰', '陳威廷', '劉紘毅', '許良宏'];
+const NAMES = ['梁敬翰', '陳威廷', '劉竑毅', '許良宏'];
 /* 4 個 part：誰認領了就把名字填進 who，分工頁和講稿模式會自動顯示 */
 const PARTS = {
   1: {who:'梁敬翰', what:'The idea and the opening: the morning in Paris, the map, getting around, the notebook'},

@@ -1208,6 +1208,8 @@ if (location.hash){
   const h = location.hash.slice(1);
   if (HUB[h]){ at = h; settle(); }
   else { P = at = Math.min(N, parseFloat(h) || 0); render(P); }
+  // #16p：拍立得直接攤開（做 PDF / PPT 備案用）
+  if (h.endsWith('p') && typeof at === 'number' && polaEls[at]){ photoStep = at; photoT = 1; photoOn = true; render(P); }
 }
 </script>
 </body>

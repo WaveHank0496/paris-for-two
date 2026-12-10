@@ -52,7 +52,7 @@ const PRON = [
   ['Saint-Louis', 'san loo-EE'], ['Bouquinistes', 'boo-kee-NEEST'], ['Pont des Arts', 'pohn day-ZAR'], ['Buly', 'bew-LEE'],
   ['Bonaparte', 'boh-nah-PART'], ['Diptyque', 'deep-TEEK'], ['Mont-Blanc', 'mohn BLAHN'], ['Marie Antoinette', 'mah-REE ahn-twah-NET'],
   ['Pavillon de la Reine', 'pa-vee-YON duh lah REN'], ['Place des Vosges', 'plahs day VOHZH'],
-  ['Trocadéro', 'troh-kah-day-ROH'], ['Jules Verne', 'zhool VERN'], ['Versailles', 'vehr-SIGH'],
+  ['Trocadéro', 'troh-kah-day-ROH'], ['Le Jules Verne', 'luh zhool VERN'], ['Jules Verne', 'zhool VERN'], ['Versailles', 'vehr-SIGH'],
   ['Ore', 'OR（法文的「金」）'], ['Sainte-Chapelle', 'sant shah-PELL'], ['Café de Flore', 'kah-FAY duh FLOR'],
   ['Flore', 'FLOR'], ['Saint-Germain', 'san zher-MAN'], ['Seine', 'SEN'], ['Alain Ducasse', 'ah-LAN dew-KAHSS'],
   ['Louvre', 'LOO-vruh'], ['Richelieu', 'ree-shuh-LYUH'], ['Sully', 'sew-LEE'], ['Angelina', 'ahn-zhay-lee-NAH'],
@@ -117,6 +117,7 @@ ${[1, 2, 3, 4].map(w => `| ${w} | ${parts[w]} | ${flow.filter(f => f.who === w).
 - 動畫開始就可以講，不用等畫面停。
 - 老師說「回到計畫那頁」：導覽列點 **Plan** 或 **Notebook**。
 - 地圖上淡色的圖釘是「下次再來」，方向鍵不會播到，老師問到再點開，講完按 Esc 回來。
+- **玫瑰花束只講 4 朵**（每天一朵，按 → 會自動一朵一朵播：Carette → Temple of Love → Mariage Frères → Angelina，播完自己接預算）。其他 8 朵是備用，老師問到再點那朵花，講完按 Esc 回花束。
 
 ## 要改內容
 

@@ -193,7 +193,7 @@ const DAYS = [
    stops:[['pavillon',''], ['louvre','9:00'], ['fete','afternoon'], ['jazz','22:00']],
    legs:[['T03-metro','Métro 1 · 20 min'], ['','Walk'], ['','Follow the music']],
    plan:['9:00 The Louvre (Métro 1)', 'Afternoon: walk and listen', 'Fête de la Musique', '22:00 Jazz, Duc des Lombards']},
-  {n:5, say:"Day 5: the driver picks us up at 8, and EVA Air BR88 leaves at 11:20.", date:'Tuesday 22 June', title:'Au revoir', c:'#9a7558',
+  {n:5, say:"Day 5: the driver picks us up at 8, and EVA Air BR88 leaves at 11:20. But before we go home, one more thing.", date:'Tuesday 22 June', title:'Au revoir', c:'#9a7558',
    stops:[['pavillon','8:00'], ['cdg','11:20']],
    legs:[['T02-sedan','Driver · 45–60 min']],
    plan:['8:00 Driver to the airport', '11:20 EVA Air BR88 home']},
@@ -261,12 +261,12 @@ const INTRO = [
        <div class="row"><img src="assets/web/icons/T08-taxi.webp" alt=""><div><b>Taxi or car</b>For late nights</div></div>
        <div class="row"><img src="assets/web/icons/T06-boat.webp" alt=""><div><b>On the Seine</b>Dinner cruise, Day 3</div></div>
      </div>`},
-  {k:'map', overview:1, say:"Each color is one day.", card:`<h2>Five days</h2><p>One color for each day.</p>`, mini:1},
-  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper. Days 1 and 2 on this page, Day 3 on the next."},
-  {k:'note', spread:2, say:"Days 4 and 5, and one page for next time. Let's start with Day 1."},
+  {k:'map', overview:1, say:"Each color is one day. Day 1 is the Eiffel Tower, Day 2 is Versailles, Day 3 is old Paris and the Seine, Day 4 is the Louvre and the music festival, and on Day 5 we fly home.", card:`<h2>Five days</h2><p>One color for each day.</p>`, mini:1},
+  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper. Day 1: we land at 8, rest at the Shangri-La, watch the sunset at Trocadéro, and have dinner at Le Jules Verne. Day 2: Versailles, lunch at Ore, and the night fountains. Day 3: we move to Pavillon de la Reine, see Sainte-Chapelle and Notre-Dame, have lunch at Café de Flore, and dinner on the Seine."},
+  {k:'note', spread:2, say:"Day 4: the Louvre in the morning, the Fête de la Musique in the afternoon, and jazz at Duc des Lombards at night. Day 5: a driver takes us to the airport. The last page is for next time. Let's start with Day 1."},
 ];
 const OUTRO = [
-  {k:'bouquet', nav:'Roses', say:"The map shows the big sights. The bouquet is for the small surprises: four sweets, four photo spots and four little gifts, at least one every day. Here is one from each day.", card:`<h2>Twelve roses</h2><p>The small surprises: 4 sweets, 4 photos, 4 little gifts. At least one every day.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
+  {k:'bouquet', nav:'Roses', say:"The map shows the big sights. The bouquet is for the small surprises: four sweets, four photo spots and four little gifts, at least one every day. We will show you one from each day. The other eight are on the bouquet if you want to ask.", card:`<h2>Twelve roses</h2><p>The small surprises: 4 sweets, 4 photos, 4 little gifts. At least one every day.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
   {k:'slide', id:'budget', nav:'Budget', say:"For two people, five days: about €24,000, or 870,000 Taiwan dollars. Flights and hotels are most of it."},
   {k:'slide', id:'team', nav:'Team', say:"This is how we shared the work."},
   {k:'slide', id:'end', nav:'End', say:"Everything is booked. The flights, the hotels, the restaurants. Everything except her. Thank you."},

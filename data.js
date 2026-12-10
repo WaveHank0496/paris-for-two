@@ -217,15 +217,15 @@ const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Ba
 /* 花束：11 朵玫瑰（x, y）＋名牌位置（lx, ly；r = 名牌在左邊、靠右對齊）。最後一個沒有玫瑰，只有名牌。
    key：對應 PAGES 的哪一頁；type：sweet 甜點、photo 拍照、gift 小禮物；main：方向鍵會播到（每天一個），其他點了才進去 */
 const ROSES = [
-  {key:'carette',      x:945,  y:130, lx:1222, ly:70,  day:1, type:'sweet', main:1},
+  {key:'carette',      x:945,  y:130, lx:1222, ly:70,  day:1, type:'sweet'},
   {key:'birhakeim',    x:785,  y:150, lx:615,  ly:110, r:1, day:1, type:'photo'},
-  {key:'temple',       x:1105, y:155, lx:1222, ly:160, day:2, type:'photo', main:1},
+  {key:'temple',       x:1105, y:155, lx:1222, ly:160, day:2, type:'photo'},
   {key:'laduree',      x:695,  y:270, lx:615,  ly:220, r:1, day:2, type:'sweet'},
-  {key:'mariage',      x:860,  y:275, lx:615,  ly:300, r:1, day:3, type:'gift', main:1},
+  {key:'mariage',      x:860,  y:275, lx:615,  ly:300, r:1, day:3, type:'gift'},
   {key:'berthillon',   x:1035, y:280, lx:1222, ly:250, day:3, type:'sweet'},
   {key:'shakespeare',  x:695,  y:400, lx:615,  ly:400, r:1, day:3, type:'photo'},
   {key:'bouquinistes', x:1200, y:290, lx:1222, ly:330, day:3, type:'gift', name:'Booksellers'},
-  {key:'angelina',     x:810,  y:425, lx:615,  ly:490, r:1, day:4, type:'sweet', main:1},
+  {key:'angelina',     x:810,  y:425, lx:615,  ly:490, r:1, day:4, type:'sweet'},
   {key:'pontdesarts',  x:1115, y:420, lx:1222, ly:420, day:4, type:'photo'},
   {key:'buly',         x:965,  y:430, lx:1222, ly:510, day:4, type:'gift'},
   {key:'diptyque', bud:1,             lx:1222, ly:600, day:4, type:'gift'},
@@ -262,11 +262,11 @@ const INTRO = [
        <div class="row"><img src="assets/web/icons/T06-boat.webp" alt=""><div><b>On the Seine</b>Dinner cruise, Day 3</div></div>
      </div>`},
   {k:'map', overview:1, say:"Each color is one day. Day 1 is the Eiffel Tower, Day 2 is Versailles, Day 3 is old Paris and the Seine, Day 4 is the Louvre and the music festival, and on Day 5 we fly home.", card:`<h2>Five days</h2><p>One color for each day.</p>`, mini:1},
-  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper. Day 1: we land at 8, rest at the Shangri-La, watch the sunset at Trocadéro, and have dinner at Le Jules Verne. Day 2: Versailles, lunch at Ore, and the night fountains. Day 3: we move to Pavillon de la Reine, see Sainte-Chapelle and Notre-Dame, have lunch at Café de Flore, and dinner on the Seine."},
-  {k:'note', spread:2, say:"Day 4: the Louvre in the morning, the Fête de la Musique in the afternoon, and jazz at Duc des Lombards at night. Day 5: a driver takes us to the airport. The last page is for next time. Let's start with Day 1."},
+  {k:'note', spread:1, nav:'Notebook', say:"And here is the same plan on paper. Day 1: we land at 8, rest at the Shangri-La hotel, watch the sunset in front of the Eiffel Tower, and have dinner up in the tower. Day 2: the Palace of Versailles, lunch inside the palace, and the night fountains. Day 3: we move to our second hotel, see the Holy Chapel and Notre-Dame Cathedral, have lunch at a famous old café, and dinner on a boat on the Seine."},
+  {k:'note', spread:2, say:"Day 4: the Louvre in the morning, the Music Day festival in the afternoon, and a jazz club at night. Day 5: a driver takes us to the airport. The last page is for next time. Let's start with Day 1."},
 ];
 const OUTRO = [
-  {k:'bouquet', nav:'Roses', say:"The map shows the big sights. The bouquet is for the small surprises: four sweets, four photo spots and four little gifts, at least one every day. We will show you one from each day. The other eight are on the bouquet if you want to ask.", card:`<h2>Twelve roses</h2><p>The small surprises: 4 sweets, 4 photos, 4 little gifts. At least one every day.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
+  {k:'bouquet', nav:'Roses', say:"The map shows the big sights. The bouquet is for the small surprises: four sweets, four photo spots and four little gifts, at least one every day.", card:`<h2>Twelve roses</h2><p>The small surprises: 4 sweets, 4 photos, 4 little gifts. At least one every day.</p>`, mini:1, cardStyle:'top:auto;bottom:40px'},
   {k:'slide', id:'budget', nav:'Budget', say:"For two people, five days: about €24,000, or 870,000 Taiwan dollars. Flights and hotels are most of it."},
   {k:'slide', id:'team', nav:'Team', say:"This is how we shared the work."},
   {k:'slide', id:'end', nav:'End', say:"Everything is booked. The flights, the hotels, the restaurants. Everything except her. Thank you."},

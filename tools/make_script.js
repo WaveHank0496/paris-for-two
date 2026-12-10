@@ -38,11 +38,8 @@ for (const [pk, pg] of Object.entries(PAGES)) if (pg.later) extras.push({key: pk
 const tTitle = pg => pg.cap.t + (pg.cap.fr ? ` (${pg.cap.fr})` : '');
 OUTRO.forEach(s => {
   flow.push({who: SPEAKER.outro, title: titleOf(s), say: s.id === 'sources' ? '' : s.say});
-  // 花束：每天一朵（main）會用方向鍵播，其他點了才進去
-  if (s.k === 'bouquet') for (const r of ROSES){
-    const pg = PAGES[r.key], e = {who: SPEAKER.outro, title: `🌹 ${tTitle(pg)}`, say: pg.say, key: r.key};
-    if (r.main) flow.push(e); else extras.push({...e, title: `🌹 Day ${r.day}：${tTitle(pg)}`});
-  }
+  // 花束：12 朵都不自動播，講的人自己挑；講稿只列名字和發音（在下面輸出時接在花束頁後面）
+  if (s.k === 'bouquet') flow[flow.length - 1].roses = 1;
 });
 
 // 法文怎麼念：講稿裡出現就在那一頁下面標出來（大寫＝重音，法文重音都在最後一個音節）
@@ -116,8 +113,9 @@ ${[1, 2, 3, 4].map(w => `| ${w} | ${parts[w]} | ${flow.filter(f => f.who === w).
 
 - 動畫開始就可以講，不用等畫面停。
 - 老師說「回到計畫那頁」：導覽列點 **Plan** 或 **Notebook**。
+- 名字：有英文名的景點直接講英文（the Louvre、the Holy Chapel、Notre-Dame Cathedral、the Palace of Versailles、Music Day），餐廳和飯店名字講不順可以說「a famous café」「our second hotel」帶過。
 - 地圖上淡色的圖釘是「下次再來」，方向鍵不會播到，老師問到再點開，講完按 Esc 回來。
-- **玫瑰花束只講 4 朵**（每天一朵，按 → 會自動一朵一朵播：Carette → Temple of Love → Mariage Frères → Angelina，播完自己接預算）。其他 8 朵是備用，老師問到再點那朵花，講完按 Esc 回花束。
+- **玫瑰花束**：按 → 不會自動播玫瑰，講的人自己挑想講的那幾朵點進去，講完按 Esc 回花束，最後按 → 到預算。
 
 ## 要改內容
 
@@ -140,6 +138,12 @@ flow.forEach((f, i) => {
   if (f.who !== cur){ cur = f.who; md += `\n## Part ${cur} · ${parts[cur]}（約 ${fmt(per[cur])}）\n\n`; }
   md += `**${i + 1}. ${f.title}**（${Math.round(f.t)} 秒）\n`;
   md += f.say ? `> ${f.say}\n\n` + pronOf(f.say) :`（不用講，停在這頁回答問題）\n\n`;
+  if (f.roses) md += `**🌹 玫瑰花：自己挑想講的**，不用 12 朵全講，也沒有固定講稿。點那朵花就會進去，畫面上的介紹可以照著念；講完按 Esc 回花束，講夠了按 → 到預算。預留大約 1 分鐘。
+
+${ROSES.map(r => { const pg = PAGES[r.key], pr = pronOf(pg.cap.t + ' ' + (pg.cap.fr || '')).trim().replace(/^發音：/, '');
+    return `- Day ${r.day}・${({sweet: '甜點', photo: '拍照', gift: '小禮物'})[r.type]}：**${r.name || pg.cap.t}**${pr ? `（${pr}）` : ''}`; }).join('\n')}
+
+`;
 });
 md += `---
 

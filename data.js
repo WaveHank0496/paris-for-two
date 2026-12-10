@@ -180,19 +180,19 @@ const DAYS = [
   {n:1, say:"Day 1: we land at 8, and a driver takes us to the Shangri-La. We rest, walk to Trocadéro for sunset, and cross the river to dinner.", date:'Friday 18 June', title:'Hello, Paris', c:'#b0444a',
    stops:[['cdg','8:00'], ['shangri','check in'], ['trocadero','sunset'], ['julesverne','dinner']],
    legs:[['T02-sedan','Driver · 45–60 min'], ['','Walk · 5 min'], ['','Walk over the river · 12 min']],
-   plan:['8:00 Land, driver to hotel', 'Rest, the tower outside', 'Sunset at Trocadéro', 'Dinner, Le Jules Verne']},
+   plan:['8:00 Land, driver to hotel', 'Rest, the tower outside', 'Sunset by the Eiffel Tower', 'Dinner up in the tower']},
   {n:2, say:"Day 2 starts with the window you saw at the beginning. Then we take the RER C to Versailles, about one hour. The show ends after 11, so we book a car home.", date:'Saturday 19 June', title:'A day at the palace', c:'#c9837a',
    stops:[['shangri','8:00'], ['versailles','day'], ['ore','lunch'], ['shangri','midnight']],
    legs:[['T04-rer','RER C · 1 hour'], ['','Walk'], ['T02-sedan','Car home · 35 min']],
-   plan:['RER C to Versailles', '12:00 Lunch at Ore', 'The palace and gardens', '20:30 Night Fountains', 'Car back to the hotel']},
+   plan:['Train to Versailles', '12:00 Lunch in the palace', 'The palace and gardens', '20:30 Night Fountains', 'Car back to the hotel']},
   {n:3, say:"Day 3: we move to our second hotel, in the Marais. Then stained glass, Notre-Dame, lunch on the Left Bank, and dinner on the river.", date:'Sunday 20 June', title:'Glass and the river', c:'#8f9a5c',
    stops:[['shangri','10:00'], ['pavillon','luggage'], ['chapelle','11:00'], ['notredame','12:00'], ['flore','lunch'], ['cruise','19:00']],
    legs:[['T08-taxi','Taxi · 30 min'], ['T03-metro','Métro 1 + 4 · 20 min'], ['','Walk · 5 min'], ['','Walk over the river · 20 min'], ['T08-taxi','Taxi · 20 min']],
-   plan:['Taxi to Pavillon de la Reine', '11:00 Sainte-Chapelle', '12:00 Notre-Dame', '13:30 Lunch, Café de Flore', '19:00 Dinner on the Seine']},
+   plan:['Taxi to our second hotel', '11:00 The Holy Chapel', '12:00 Notre-Dame', '13:30 Lunch at an old café', '19:00 Dinner on the Seine']},
   {n:4, say:"Day 4 is the 21st of June, the longest day of the year: a museum in the morning, music all afternoon, and jazz at night.", date:'Monday 21 June', title:'The longest day', c:'#5d8496',
    stops:[['pavillon',''], ['louvre','9:00'], ['fete','afternoon'], ['jazz','22:00']],
    legs:[['T03-metro','Métro 1 · 20 min'], ['','Walk'], ['','Follow the music']],
-   plan:['9:00 The Louvre (Métro 1)', 'Afternoon: walk and listen', 'Fête de la Musique', '22:00 Jazz, Duc des Lombards']},
+   plan:['9:00 The Louvre', 'Afternoon: walk and listen', 'Music Day festival', '22:00 A jazz club']},
   {n:5, say:"Day 5: the driver picks us up at 8, and EVA Air BR88 leaves at 11:20. But before we go home, one more thing.", date:'Tuesday 22 June', title:'Au revoir', c:'#9a7558',
    stops:[['pavillon','8:00'], ['cdg','11:20']],
    legs:[['T02-sedan','Driver · 45–60 min']],
@@ -212,7 +212,7 @@ const PARTS = {
 const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
 /* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 貼上的拍立得 */
 const NOTE_PAGES = [[1, 2], [3], [4, 5], ['later', 'art']];
-const LATER_PLAN = ["Orsay · Montmartre · the canal", 'Giverny & Restaurant Baudy', 'Plénitude · Le Train Bleu', 'Saxe-Breteuil market, Rodin'];
+const LATER_PLAN = ['Orsay Museum · Montmartre', "Monet's garden at Giverny", 'A canal walk · a market', 'Two more fancy dinners'];
 
 /* 花束：11 朵玫瑰（x, y）＋名牌位置（lx, ly；r = 名牌在左邊、靠右對齊）。最後一個沒有玫瑰，只有名牌。
    key：對應 PAGES 的哪一頁；type：sweet 甜點、photo 拍照、gift 小禮物；main：方向鍵會播到（每天一個），其他點了才進去 */

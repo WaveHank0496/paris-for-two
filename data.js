@@ -204,10 +204,10 @@ const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:3, 5:4}, outro:4};
 const NAMES = ['梁敬翰', '陳威廷', '劉竑毅', '許良宏'];
 /* 4 個 part：誰認領了就把名字填進 who，分工頁和講稿模式會自動顯示 */
 const PARTS = {
-   1: { who: '梁敬翰', what:'Slide Design and Creation, Flight Planning, Accommodation Planning'},
-   2: { who: '劉竑毅', what:'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles(Day 1–2 Itinerary Planning)'},
-   3: { who: '許良宏', what:'Days 3–4: Pavillon de la Reine, Sainte-Chapelle, Notre-Dame, the Seine, the Louvre, the music festival, jazz(Day 3–4 Itinerary Planning)'},
-   4: { who: '陳威廷', what:'Special Spots Planning, Budget Calculation'},
+   1: { who: '梁敬翰', what:'Slide Design and Creation, Flight Planning, Accommodation Planning, the Seine dinner planning'},
+   2: { who: '劉竑毅', what:'Ideation, Days 1–2: the Shangri-La, the Eiffel Tower, Versailles'},
+   3: { who: '許良宏', what:'Days 3–4: Pavillon de la Reine, Sainte-Chapelle, Notre-Dame, the Louvre'},
+   4: { who: '陳威廷', what:'Day 5, Special Spots Planning, Budget Calculation'},
 };
 const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
 /* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 貼上的拍立得 */

@@ -204,10 +204,10 @@ const SPEAKER = {intro:1, days:{1:2, 2:2, 3:3, 4:3, 5:4}, outro:4};
 const NAMES = ['梁敬翰', '陳威廷', '劉竑毅', '許良宏'];
 /* 4 個 part：誰認領了就把名字填進 who，分工頁和講稿模式會自動顯示 */
 const PARTS = {
-  1: {who:'梁敬翰', what:'The idea and the opening: the morning in Paris, the map, getting around, the notebook'},
-  2: {who:'', what:'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles'},
-  3: {who:'', what:'Days 3–4: Pavillon de la Reine, Sainte-Chapelle, Notre-Dame, the Seine, the Louvre, the music festival, jazz'},
-  4: {who:'', what:'Day 5 and the ending: the twelve small surprises, the budget, the last page'},
+   1: { who: '梁敬翰', what:'Slide Design and Creation, Flight Planning, Accommodation Planning'},
+   2: { who: '劉竑毅', what:'Days 1–2: the Shangri-La, the Eiffel Tower, Versailles(Day 1–2 Itinerary Planning)'},
+   3: { who: '許良宏', what:'Days 3–4: Pavillon de la Reine, Sainte-Chapelle, Notre-Dame, the Seine, the Louvre, the music festival, jazz(Day 3–4 Itinerary Planning)'},
+   4: { who: '陳威廷', what:'Special Spots Planning, Budget Calculation'},
 };
 const partName = n => 'Part ' + n + (PARTS[n].who ? ' · ' + PARTS[n].who : '');
 /* 筆記本 4 頁：每頁放哪幾天；'later' = 下次再來，'art' = 貼上的拍立得 */
@@ -277,7 +277,7 @@ const OUTRO = [
    餐飲：Jules Verne 690＋Ore 200＋遊船 350＋Flore 40＋Angelina 等甜點 80＋其他餐約 400
    交通：機場接送 2 × €127＋地鐵、計程車、凡爾賽叫車　門票：羅浮宮、聖禮拜堂、夜間噴泉、爵士 */
 const BUDGET = [['Flights', 9156], ['Hotels', 9688], ['Food', 1800], ['Transport', 500], ['Tickets & jazz', 250], ['Photographer', 450], ['10% reserve', 2184]];
-const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Shangri-La Terrace Eiffel View 2 nights × €4,000 + Pavillon de la Reine Deluxe 2 nights × €844 (Booking.com rates for April 2027; June is not open yet). Other prices are 2026; food, transport and the photographer are estimates.';
+const BUDGET_NOTE = '€1 ≈ NT$36.0 (Bank of Taiwan, 5 Dec 2026). Hotels: Shangri-La Terrace Eiffel View 2 nights × €4,000 + Pavillon de la Reine Deluxe 2 nights × €844.';
 
 /* 來源頁 */
 const SOURCES = [
